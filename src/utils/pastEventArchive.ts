@@ -1,4 +1,5 @@
 import { parse } from 'yaml';
+import { isValidResourceUrl, resolveResourceUrl } from './resourceUrl.ts';
 
 export interface PastEventArchiveLinks {
   archiveUrl?: string;
@@ -244,11 +245,46 @@ function normalizeSpeakerHandle(handle: string): string {
 }
 
 /**
+ * Archive sessions without slides/repository/recording are kept as credit-only
+ * rows (empty resourceUrl) so their title and speakers still render.
+ */
+export function isSessionCreditOnly(resource: ArchiveSpeakerResource): boolean {
+  return resource.resourceUrl === '';
+}
+
+/**
+ * Validate and resolve resource URLs for rendering, keeping credit-only rows.
+ */
+export function resolveSpeakerResourceUrls(
+  resources: ArchiveSpeakerResource[],
+  eventSlug: string
+): ArchiveSpeakerResource[] {
+  return resources.flatMap((resource) => {
+    if (isSessionCreditOnly(resource)) {
+      return [resource];
+    }
+    if (!isValidResourceUrl(resource.resourceUrl)) {
+      return [];
+    }
+    const resourceUrl = resolveResourceUrl(resource.resourceUrl, eventSlug);
+    return resourceUrl ? [{ ...resource, resourceUrl }] : [];
+  });
+}
+
+export interface GroupResourcesOptions {
+  /** Keep event-level rows (e.g. legacy cards without an archive footer). */
+  includeEventLevel?: boolean;
+}
+
+/**
  * Group flat speaker resources into session cards.
- * Event-level archive rows are excluded. Order follows first appearance.
+ * Event-level archive rows are excluded unless requested. Credit-only rows add
+ * the session and its speakers without adding a resource link. Order follows
+ * first appearance.
  */
 export function groupResourcesBySession(
-  resources: ArchiveSpeakerResource[] = []
+  resources: ArchiveSpeakerResource[] = [],
+  { includeEventLevel = false }: GroupResourcesOptions = {}
 ): SessionResourceGroup[] {
   const groups = new Map<string, SessionResourceGroup>();
   const speakerNames = new Map<string, string>();
@@ -259,9 +295,10 @@ export function groupResourcesBySession(
   }
 
   for (const resource of resources) {
-    if (isEventLevelResource(resource)) {
+    if (!includeEventLevel && isEventLevelResource(resource)) {
       continue;
     }
+    const creditOnly = isSessionCreditOnly(resource);
 
     const title = getSessionGroupKey(resource);
     const key = normalizeSessionKey(title);
@@ -283,7 +320,7 @@ export function groupResourcesBySession(
           resource.description.trim() !== title
           ? resource.description.trim()
           : undefined,
-        resources: [resource],
+        resources: creditOnly ? [] : [resource],
       });
       continue;
     }
@@ -300,7 +337,7 @@ export function groupResourcesBySession(
     ) {
       existing.description = resource.description.trim();
     }
-    if (!existing.resources.some((item) =>
+    if (!creditOnly && !existing.resources.some((item) =>
       item.resourceType === resource.resourceType && item.resourceUrl === resource.resourceUrl
     )) {
       existing.resources.push(resource);
@@ -543,7 +580,23 @@ export function speakerResourcesFromFrontmatter(
   ];
 
   for (const session of [fields, ...(fields.additionalSessions ?? [])]) {
-    const sessionTitle = session.sessionTitle?.trim() || 'Session resources';
+    const explicitTitle = session.sessionTitle?.trim();
+    const sessionTitle = explicitTitle || 'Session resources';
+    const hasResource = candidates.some(([key]) => isHttpUrl(session[key]));
+    if (!hasResource) {
+      if (explicitTitle) {
+        resources.push({
+          speakerName,
+          ...(speakerGithub ? { speakerGithub } : {}),
+          ...(session.coSpeakers ? { coSpeakers: session.coSpeakers } : {}),
+          sessionTitle: explicitTitle,
+          resourceTitle: explicitTitle,
+          resourceUrl: '',
+          resourceType: 'other',
+        });
+      }
+      continue;
+    }
     for (const [key, resourceType, label] of candidates) {
       const resourceUrl = session[key];
       if (!isHttpUrl(resourceUrl)) {

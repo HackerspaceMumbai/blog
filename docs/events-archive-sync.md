@@ -42,6 +42,9 @@ isolate. Both use local frontmatter when archive data is unavailable:
 - Parse YAML frontmatter from `speakers/*/speaker.md` and import `slides`,
   `repository`, and `recording` from both the first session and every entry in
   `additionalSessions`. Merge these ahead of local `speakerResources`.
+- A titled session without any resource URL is still imported as a credit-only
+  row (empty `resourceUrl`), so its title and presenters render on the event
+  detail page and listing card. No resource links are invented for it.
 - Preserve `sessionTitle`, `github` (as `speakerGithub`), and session-specific
   `coSpeakers`. Each co-presenter should submit their own speaker file repeating
   the same session title; do not inherit the first session's co-presenters or
@@ -60,7 +63,9 @@ isolate. Both use local frontmatter when archive data is unavailable:
   not every talk by the promoted speaker. Add an alias when renaming a promoted
   session in the archive.
 - Event-level rows such as a "canonical archive" GitHub link are excluded from
-  Sessions and belong in the detail page archive footer instead
+  Sessions and belong in the detail page archive footer instead. Listing cards
+  without any `archiveLinks` keep these legacy rows as resources, since there is
+  no archive footer to show them.
 - Optional detail-page storytelling fields (local only, not fetched from the
   archive): `highlights`, `recapPostSlug`, and `recapExcerpt`. When both recap
   fields are set, the page shows a teaser that links to the blog post. Omit them

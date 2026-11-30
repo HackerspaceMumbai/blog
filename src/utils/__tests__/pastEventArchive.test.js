@@ -23,6 +23,8 @@ import {
   groupResourcesBySession,
   getSessionGroupKey,
   isEventLevelResource,
+  isSessionCreditOnly,
+  resolveSpeakerResourceUrls,
   getResourceChipLabel,
 } from '../pastEventArchive';
 
@@ -509,6 +511,81 @@ coSpeakers: [alice]
     expect(groups[0].speakers).toEqual(['Alice', 'Bob Smith', 'missing']);
     expect(groups[0].resources).toHaveLength(1);
     expect(groups[1].speakers).toEqual(['Alice']);
+  });
+
+  it('keeps resource-free sessions from the real multi-session archive shape as credits', async () => {
+    const workshop = 'From Issue to PR: .NET × GitHub Copilot × Docker Sandboxes Workshop and Mini-Hackathon';
+    const speakerFiles = {
+      indcoder: `---
+name: Augustine Correa
+github: indcoder
+sessionTitle: "GitHub Universe 2026 Recap: What's Next for Developers?"
+additionalSessions:
+  - sessionTitle: ".NET Conf 2026 Recap: What's New and Why It Matters"
+  - sessionTitle: "${workshop}"
+---
+`,
+      monali45: `---
+name: Monali Nayak
+github: monali45
+sessionTitle: "Safe Agent Sandbox: Securing Autonomous AI Code Execution with Docker"
+additionalSessions:
+  - sessionTitle: "${workshop}"
+    slides: https://example.com/workshop.pdf
+---
+`,
+    };
+    const fetchImpl = async (url) => {
+      if (String(url).includes('/contents/')) {
+        return { ok: true, json: async () => [
+          { name: '.gitkeep', type: 'file' },
+          ...Object.keys(speakerFiles).map((name) => ({ name, type: 'dir' })),
+        ] };
+      }
+      const handle = Object.keys(speakerFiles).find((name) => String(url).includes(`/${name}/`));
+      return { ok: true, text: async () => speakerFiles[handle] };
+    };
+    const resources = await getArchiveSpeakerResources(`${archiveUrl}/speakers`, fetchImpl);
+    expect(resources.filter(isSessionCreditOnly).every((resource) =>
+      resource.resourceUrl === '' && resource.resourceType === 'other'
+    )).toBe(true);
+    const groups = groupResourcesBySession(resolveSpeakerResourceUrls(mergeSpeakerResources(resources), 'event'));
+    expect(groups.map((group) => [group.title, group.speakers, group.resources.length])).toEqual([
+      ["GitHub Universe 2026 Recap: What's Next for Developers?", ['Augustine Correa'], 0],
+      [".NET Conf 2026 Recap: What's New and Why It Matters", ['Augustine Correa'], 0],
+      [workshop, ['Augustine Correa', 'Monali Nayak'], 1],
+      ['Safe Agent Sandbox: Securing Autonomous AI Code Execution with Docker', ['Monali Nayak'], 0],
+    ]);
+    expect(groups[2].resources[0].resourceUrl).toBe('https://example.com/workshop.pdf');
+    expect(speakerResourcesFromFrontmatter({ name: 'No Title' })).toEqual([]);
+  });
+
+  it('resolves renderable URLs while keeping credit rows and dropping unsafe links', () => {
+    const credit = {
+      speakerName: 'Alice', sessionTitle: 'Talk', resourceTitle: 'Talk',
+      resourceUrl: '', resourceType: 'other',
+    };
+    expect(resolveSpeakerResourceUrls([
+      credit,
+      { ...credit, resourceTitle: 'Deck', resourceType: 'slides', resourceUrl: './resources/deck.pdf' },
+      { ...credit, resourceTitle: 'Bad', resourceType: 'slides', resourceUrl: 'javascript:alert(1)' },
+    ], 'nov-2026')).toEqual([
+      credit,
+      expect.objectContaining({ resourceUrl: '/content/past-events/nov-2026/resources/deck.pdf' }),
+    ]);
+  });
+
+  it('optionally keeps legacy event-level rows for cards without an archive footer', () => {
+    const legacy = [{
+      speakerName: 'Event Archive',
+      resourceTitle: 'Meetup canonical archive',
+      resourceUrl: archiveUrl,
+      resourceType: 'github',
+    }];
+    expect(groupResourcesBySession(legacy)).toEqual([]);
+    expect(groupResourcesBySession(legacy, { includeEventLevel: true })).toEqual([
+      expect.objectContaining({ speakers: ['Event Archive'], resources: legacy }),
+    ]);
   });
 
   it('rejects malformed speaker structures and retries invalid YAML without losing local resources', async () => {
