@@ -2,8 +2,8 @@
 // PastEventCard.astro: Renders a single past event card with speaker resources
 import { Image } from 'astro:assets';
 import SpeakerResourceCard from './SpeakerResourceCard.astro';
-import { getArchiveLinks, groupResourcesBySession, isSafeArchiveUrl, type ArchiveSpeakerResource, type PastEventArchiveLinks } from '../utils/pastEventArchive';
-import { resolveResourceUrl, getEventSlug, isValidResourceUrl } from '../utils/resourceUrl';
+import { getArchiveLinks, groupResourcesBySession, isSafeArchiveUrl, type ArchiveSpeakerResource, type PastEventArchiveLinks } from '../utils/pastEventArchive.ts';
+import { resolveResourceUrl, getEventSlug, isValidResourceUrl } from '../utils/resourceUrl.ts';
 import type { ImageMetadata } from 'astro';
 
 export type SpeakerResource = ArchiveSpeakerResource;
@@ -19,6 +19,8 @@ export interface PastEventCardProps {
   slug?: string;
   archiveLinks?: PastEventArchiveLinks;
 }
+
+type Props = PastEventCardProps;
 
 const { title, date, location, description, speakerResources = [], coverImage, eventId = '', slug = '', archiveLinks } = Astro.props;
 
@@ -85,7 +87,7 @@ const canonicalArchiveUrl = isSafeArchiveUrl(archiveLinks?.archiveUrl)
   <div class="card-body">
     <div class="mb-2">
       <time 
-        dateTime={date.toISOString()}
+        datetime={date.toISOString()}
         class="text-sm font-semibold text-primary"
       >
         {formattedDate}
