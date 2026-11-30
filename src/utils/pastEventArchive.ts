@@ -633,20 +633,34 @@ export function mergeSpeakerResources(
 ): ArchiveSpeakerResource[] {
   const seen = new Set<string>();
   const merged: ArchiveSpeakerResource[] = [];
-  const archiveLinks = new Set(
-    fromArchive
-      .filter((resource) => resource.resourceUrl)
-      .map((resource) => JSON.stringify([resource.resourceType, resource.resourceUrl]))
-  );
+  const linkKey = (resource: ArchiveSpeakerResource) =>
+    JSON.stringify([resource.resourceType, resource.resourceUrl]);
+  // Presenters (main + co-speakers) credited on each archive link.
+  const archivePresenters = new Map<string, Set<string>>();
+  for (const resource of fromArchive) {
+    if (!resource.resourceUrl) {
+      continue;
+    }
+    const presenters = archivePresenters.get(linkKey(resource)) ?? new Set<string>();
+    for (const handle of [resource.speakerGithub, ...(resource.coSpeakers ?? [])]) {
+      if (handle) {
+        presenters.add(normalizeSpeakerHandle(handle));
+      }
+    }
+    archivePresenters.set(linkKey(resource), presenters);
+  }
+  const archiveSet = new Set(fromArchive);
 
   for (const resource of [...fromArchive, ...local]) {
-    // A local fallback link that the archive already lists (possibly under a
-    // newer title or speaker handle) is superseded by the archive row. Links
-    // shared by distinct archive sessions are kept, since only local rows skip.
+    // A local fallback for a link the archive already lists (possibly under a
+    // newer title) is superseded when it has no presenter handle or names a
+    // presenter of that archive row. Distinct local talks sharing the link stay.
+    const presenters = resource.resourceUrl && !archiveSet.has(resource)
+      ? archivePresenters.get(linkKey(resource))
+      : undefined;
     if (
-      resource.resourceUrl &&
-      !fromArchive.includes(resource) &&
-      archiveLinks.has(JSON.stringify([resource.resourceType, resource.resourceUrl]))
+      presenters &&
+      (!resource.speakerGithub || presenters.has(normalizeSpeakerHandle(resource.speakerGithub)))
     ) {
       continue;
     }

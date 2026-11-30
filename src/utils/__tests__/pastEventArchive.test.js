@@ -501,11 +501,21 @@ additionalSessions:
         speakerName: 'bob', speakerGithub: 'bob', sessionTitle: 'Local only',
         resourceTitle: 'Video', resourceType: 'video', resourceUrl: 'https://example.com/local',
       },
+      {
+        speakerName: 'Legacy', resourceTitle: 'Slides', resourceType: 'slides',
+        resourceUrl: 'https://example.com/deck',
+      },
+      {
+        speakerName: 'Dave', speakerGithub: 'dave', sessionTitle: 'Distinct talk',
+        resourceTitle: 'Slides', resourceType: 'slides', resourceUrl: 'https://example.com/deck',
+      },
     ];
     const merged = mergeSpeakerResources(archive, local);
-    expect(merged.map((resource) => resource.sessionTitle)).toEqual(['New title', 'Other talk', 'Local only']);
+    expect(merged.map((resource) => resource.sessionTitle)).toEqual([
+      'New title', 'Other talk', 'Local only', 'Distinct talk',
+    ]);
     const groups = groupResourcesBySession(merged);
-    expect(groups.map((group) => group.speakers)).toEqual([['Bob Smith'], ['Carol'], ['Bob Smith']]);
+    expect(groups.map((group) => group.speakers)).toEqual([['Bob Smith'], ['Carol'], ['Bob Smith'], ['Dave']]);
   });
 
   it('resolves names from resource-free speaker files and credits unmerged co-presenters', async () => {
