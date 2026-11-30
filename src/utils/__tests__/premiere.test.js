@@ -128,6 +128,15 @@ describe('isPremiereSession', () => {
     expect(isPremiereSession('', premiere)).toBe(false);
     expect(isPremiereSession({}, premiere)).toBe(false);
   });
+
+  it('uses the speaker fallback only for absent titles and matches non-ASCII titles', () => {
+    expect(isPremiereSession({ title: 'परिचय', speakers: [premiere.speakerName] }, premiere)).toBe(false);
+    expect(isPremiereSession({ title: '—', speakers: [premiere.speakerName] }, premiere)).toBe(false);
+    expect(isPremiereSession({ title: '  ', speakers: [premiere.speakerName] }, premiere)).toBe(true);
+    expect(
+      isPremiereSession({ title: 'परिचय!' }, { ...premiere, sessionTitleAliases: ['परिचय'] })
+    ).toBe(true);
+  });
 });
 
 describe('getPremiereForEvent', () => {

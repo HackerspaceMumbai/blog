@@ -289,8 +289,18 @@ export function groupResourcesBySession(
   const groups = new Map<string, SessionResourceGroup>();
   const speakerNames = new Map<string, string>();
   for (const resource of resources) {
-    if (resource.speakerGithub) {
-      speakerNames.set(normalizeSpeakerHandle(resource.speakerGithub), resource.speakerName);
+    if (!resource.speakerGithub) {
+      continue;
+    }
+    const handle = normalizeSpeakerHandle(resource.speakerGithub);
+    const name = resource.speakerName?.trim();
+    if (!name) {
+      continue;
+    }
+    const current = speakerNames.get(handle);
+    // Keep the first real name; a later row may only replace a handle fallback.
+    if (!current || (normalizeSpeakerHandle(current) === handle && normalizeSpeakerHandle(name) !== handle)) {
+      speakerNames.set(handle, name);
     }
   }
 
@@ -623,8 +633,23 @@ export function mergeSpeakerResources(
 ): ArchiveSpeakerResource[] {
   const seen = new Set<string>();
   const merged: ArchiveSpeakerResource[] = [];
+  const archiveLinks = new Set(
+    fromArchive
+      .filter((resource) => resource.resourceUrl)
+      .map((resource) => JSON.stringify([resource.resourceType, resource.resourceUrl]))
+  );
 
   for (const resource of [...fromArchive, ...local]) {
+    // A local fallback link that the archive already lists (possibly under a
+    // newer title or speaker handle) is superseded by the archive row. Links
+    // shared by distinct archive sessions are kept, since only local rows skip.
+    if (
+      resource.resourceUrl &&
+      !fromArchive.includes(resource) &&
+      archiveLinks.has(JSON.stringify([resource.resourceType, resource.resourceUrl]))
+    ) {
+      continue;
+    }
     const key = JSON.stringify([
       normalizeSessionKey(resource.sessionTitle ?? ''),
       resource.speakerGithub ? normalizeSpeakerHandle(resource.speakerGithub) : resource.speakerName,

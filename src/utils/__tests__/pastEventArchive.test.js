@@ -481,6 +481,33 @@ additionalSessions:
     expect(groups[0].title).toBe('Building  Agents');
   });
 
+  it('lets archive rows supersede stale local links and keeps the first real speaker name', () => {
+    const archive = [
+      {
+        speakerName: 'Bob Smith', speakerGithub: 'bob', sessionTitle: 'New title',
+        resourceTitle: 'Slides', resourceType: 'slides', resourceUrl: 'https://example.com/deck',
+      },
+      {
+        speakerName: 'Carol', speakerGithub: 'carol', sessionTitle: 'Other talk',
+        resourceTitle: 'Slides', resourceType: 'slides', resourceUrl: 'https://example.com/deck',
+      },
+    ];
+    const local = [
+      {
+        speakerName: 'bob', speakerGithub: 'bob', sessionTitle: 'Old title',
+        resourceTitle: 'Slides', resourceType: 'slides', resourceUrl: 'https://example.com/deck',
+      },
+      {
+        speakerName: 'bob', speakerGithub: 'bob', sessionTitle: 'Local only',
+        resourceTitle: 'Video', resourceType: 'video', resourceUrl: 'https://example.com/local',
+      },
+    ];
+    const merged = mergeSpeakerResources(archive, local);
+    expect(merged.map((resource) => resource.sessionTitle)).toEqual(['New title', 'Other talk', 'Local only']);
+    const groups = groupResourcesBySession(merged);
+    expect(groups.map((group) => group.speakers)).toEqual([['Bob Smith'], ['Carol'], ['Bob Smith']]);
+  });
+
   it('resolves names from resource-free speaker files and credits unmerged co-presenters', async () => {
     const speakerFiles = {
       alice: `---

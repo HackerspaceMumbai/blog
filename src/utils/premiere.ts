@@ -141,7 +141,7 @@ export function getPremiereWatchLabel(state: PremiereLifecycleState): string {
 }
 
 function normalizeSessionTitle(title: string): string {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return title.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 }
 
 /** The parts of a grouped session card used to bind the premiere. */
@@ -167,11 +167,17 @@ export function isPremiereSession(
   const input: PremiereSessionMatchInput =
     typeof session === 'string' ? { title: session } : session ?? {};
 
-  const normalizedTitle = normalizeSessionTitle(input.title ?? '');
-  if (!normalizedTitle) {
+  // Speaker matching applies only when no title was supplied; a supplied title
+  // that normalizes to nothing (e.g. punctuation only) never matches.
+  if (!input.title?.trim()) {
     const normalizedSpeaker = normalizeSessionTitle(premiere.speakerName ?? '');
     return Boolean(normalizedSpeaker) &&
       (input.speakers ?? []).some((name) => normalizeSessionTitle(name ?? '') === normalizedSpeaker);
+  }
+
+  const normalizedTitle = normalizeSessionTitle(input.title);
+  if (!normalizedTitle) {
+    return false;
   }
 
   return [premiere.sessionTitle, ...(premiere.sessionTitleAliases ?? [])]
