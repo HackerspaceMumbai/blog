@@ -35,6 +35,8 @@ const pastEvents = defineCollection({
     recapExcerpt: z.string().optional().describe("Short recap teaser shown on the event detail page"),
     speakerResources: z.array(z.object({
       speakerName: z.string().describe("Speaker's name"),
+      speakerGithub: z.string().optional().describe("Speaker's GitHub handle"),
+      coSpeakers: z.array(z.string()).optional().describe("Co-presenters' GitHub handles for this session"),
       sessionTitle: z.string().optional().describe("Session/talk title used to group resources"),
       resourceTitle: z.string().describe("Resource title"),
       resourceUrl: z.string()

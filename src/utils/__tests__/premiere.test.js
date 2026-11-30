@@ -80,7 +80,7 @@ describe('getPremiereWatchLabel', () => {
 });
 
 describe('isPremiereSession', () => {
-  it('matches on speaker name even when the archive reworded the session title', () => {
+  it('does not bind another session by the same speaker', () => {
     expect(
       isPremiereSession(
         {
@@ -89,12 +89,12 @@ describe('isPremiereSession', () => {
         },
         premiere
       )
-    ).toBe(true);
+    ).toBe(false);
   });
 
   it('matches the speaker regardless of case, spacing and co-speakers', () => {
     expect(
-      isPremiereSession({ title: 'Anything', speakers: ['Ahlam Shakeel', '  pratik   pathak '] }, premiere)
+      isPremiereSession({ speakers: ['Ahlam Shakeel', '  pratik   pathak '] }, premiere)
     ).toBe(true);
   });
 
@@ -177,7 +177,7 @@ describe('shipped premiere config binds to the real archive session card', () =>
     expect(FEATURED_SESSION_PREMIERE?.startAt).toBe('2026-10-15T21:00:00+05:30');
   });
 
-  it('still matches if the archive renames Anshul’s session title', () => {
+  it('requires a configured title alias if the archive renames Anshul’s session title', () => {
     const sessions = groupResourcesBySession(
       speakerResourcesFromFrontmatter({
         name: 'Anshul Bansal',
@@ -186,6 +186,22 @@ describe('shipped premiere config binds to the real archive session card', () =>
       })
     );
 
-    expect(isPremiereSession(sessions[0], FEATURED_SESSION_PREMIERE)).toBe(true);
+    expect(isPremiereSession(sessions[0], FEATURED_SESSION_PREMIERE)).toBe(false);
+    expect(isPremiereSession(sessions[0], {
+      ...FEATURED_SESSION_PREMIERE,
+      sessionTitleAliases: ['Traffic-Aware Server Rendering'],
+    })).toBe(true);
+  });
+
+  it('binds only the promoted talk when its presenter has additional sessions', () => {
+    const sessions = groupResourcesBySession(speakerResourcesFromFrontmatter({
+      name: 'Anshul Bansal',
+      sessionTitle: FEATURED_SESSION_PREMIERE.sessionTitle,
+      coSpeakers: ['alice'],
+      slides: 'https://example.com/shared',
+      additionalSessions: [{ sessionTitle: 'Other talk', slides: 'https://example.com/shared' }],
+    }));
+    expect(sessions.map((session) => isPremiereSession(session, FEATURED_SESSION_PREMIERE)))
+      .toEqual([true, false]);
   });
 });

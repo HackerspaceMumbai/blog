@@ -2,18 +2,11 @@
 // PastEventCard.astro: Renders a single past event card with speaker resources
 import { Image } from 'astro:assets';
 import SpeakerResourceCard from './SpeakerResourceCard.astro';
-import { getArchiveLinks, isSafeArchiveUrl, type PastEventArchiveLinks } from '../utils/pastEventArchive';
+import { getArchiveLinks, groupResourcesBySession, isSafeArchiveUrl, type ArchiveSpeakerResource, type PastEventArchiveLinks } from '../utils/pastEventArchive';
 import { resolveResourceUrl, getEventSlug, isValidResourceUrl } from '../utils/resourceUrl';
 import type { ImageMetadata } from 'astro';
 
-export interface SpeakerResource {
-  speakerName: string;
-  sessionTitle?: string;
-  resourceTitle: string;
-  resourceUrl: string;
-  resourceType: "slides" | "video" | "recording" | "documentation" | "blog" | "github" | "other";
-  description?: string;
-}
+export type SpeakerResource = ArchiveSpeakerResource;
 
 export interface PastEventCardProps {
   title: string;
@@ -53,6 +46,12 @@ const resolvedResources = speakerResources
     resourceUrl: resolveResourceUrl(resource.resourceUrl, eventSlug)
   }))
   .filter(resource => resource.resourceUrl); // Filter out resources with empty resolved URLs
+const sessionResources = groupResourcesBySession(resolvedResources).flatMap((session) =>
+  session.resources.map((resource) => ({
+    ...resource,
+    speakerName: session.speakers.join(', '),
+  }))
+);
 
 const canonicalArchiveLinks = getArchiveLinks(archiveLinks);
 const canonicalArchiveUrl = isSafeArchiveUrl(archiveLinks?.archiveUrl)
@@ -166,7 +165,7 @@ const canonicalArchiveUrl = isSafeArchiveUrl(archiveLinks?.archiveUrl)
     )}
 
     <!-- Speaker Resources Section -->
-    {resolvedResources && resolvedResources.length > 0 && (
+    {sessionResources.length > 0 && (
       <div class="mt-8">
         <h4 class="font-bold text-lg text-base-content mb-4 flex items-center gap-2">
           <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
@@ -176,7 +175,7 @@ const canonicalArchiveUrl = isSafeArchiveUrl(archiveLinks?.archiveUrl)
         </h4>
         
         <div class="grid gap-3">
-          {resolvedResources.map((resource) => (
+          {sessionResources.map((resource) => (
             <SpeakerResourceCard 
               speakerName={resource.speakerName}
               resourceTitle={resource.resourceTitle}

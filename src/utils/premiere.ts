@@ -153,9 +153,8 @@ export interface PremiereSessionMatchInput {
 /**
  * Decide whether a session card belongs to the promoted premiere.
  *
- * Matching is speaker-first: the archive's speaker `name` is a stable key, while
- * `sessionTitle` is free text that upstream can reword at any time. Titles are
- * only a fallback for archives that list the session without the speaker name.
+ * Titles (including configured aliases) identify the session, since a speaker
+ * can present multiple talks. Speaker names are a fallback only without a title.
  */
 export function isPremiereSession(
   session: PremiereSessionMatchInput | string,
@@ -168,17 +167,11 @@ export function isPremiereSession(
   const input: PremiereSessionMatchInput =
     typeof session === 'string' ? { title: session } : session ?? {};
 
-  const normalizedSpeaker = normalizeSessionTitle(premiere.speakerName ?? '');
-  if (
-    normalizedSpeaker &&
-    (input.speakers ?? []).some((name) => normalizeSessionTitle(name ?? '') === normalizedSpeaker)
-  ) {
-    return true;
-  }
-
   const normalizedTitle = normalizeSessionTitle(input.title ?? '');
   if (!normalizedTitle) {
-    return false;
+    const normalizedSpeaker = normalizeSessionTitle(premiere.speakerName ?? '');
+    return Boolean(normalizedSpeaker) &&
+      (input.speakers ?? []).some((name) => normalizeSessionTitle(name ?? '') === normalizedSpeaker);
   }
 
   return [premiere.sessionTitle, ...(premiere.sessionTitleAliases ?? [])]

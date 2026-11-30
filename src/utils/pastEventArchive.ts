@@ -1,3 +1,5 @@
+import { parse } from 'yaml';
+
 export interface PastEventArchiveLinks {
   archiveUrl?: string;
   mediaUrl?: string;
@@ -151,6 +153,8 @@ export type ArchiveSpeakerResourceType =
 
 export interface ArchiveSpeakerResource {
   speakerName: string;
+  speakerGithub?: string;
+  coSpeakers?: string[];
   sessionTitle?: string;
   resourceTitle: string;
   resourceUrl: string;
@@ -231,6 +235,14 @@ export function getSessionGroupKey(resource: ArchiveSpeakerResource): string {
   return resource.speakerName.trim() || 'Session';
 }
 
+function normalizeSessionKey(title: string): string {
+  return title.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function normalizeSpeakerHandle(handle: string): string {
+  return handle.trim().replace(/^@/, '').toLowerCase();
+}
+
 /**
  * Group flat speaker resources into session cards.
  * Event-level archive rows are excluded. Order follows first appearance.
@@ -239,6 +251,12 @@ export function groupResourcesBySession(
   resources: ArchiveSpeakerResource[] = []
 ): SessionResourceGroup[] {
   const groups = new Map<string, SessionResourceGroup>();
+  const speakerNames = new Map<string, string>();
+  for (const resource of resources) {
+    if (resource.speakerGithub) {
+      speakerNames.set(normalizeSpeakerHandle(resource.speakerGithub), resource.speakerName);
+    }
+  }
 
   for (const resource of resources) {
     if (isEventLevelResource(resource)) {
@@ -246,12 +264,21 @@ export function groupResourcesBySession(
     }
 
     const title = getSessionGroupKey(resource);
-    const existing = groups.get(title);
+    const key = normalizeSessionKey(title);
+    const speakers = [
+      resource.speakerGithub
+        ? speakerNames.get(normalizeSpeakerHandle(resource.speakerGithub)) ?? resource.speakerName
+        : resource.speakerName,
+      ...(resource.coSpeakers ?? []).map((handle) =>
+        speakerNames.get(normalizeSpeakerHandle(handle)) ?? normalizeSpeakerHandle(handle)
+      ),
+    ];
+    const existing = groups.get(key);
 
     if (!existing) {
-      groups.set(title, {
+      groups.set(key, {
         title,
-        speakers: [resource.speakerName],
+        speakers: [...new Set(speakers)],
         description: resource.description?.trim() &&
           resource.description.trim() !== title
           ? resource.description.trim()
@@ -261,8 +288,10 @@ export function groupResourcesBySession(
       continue;
     }
 
-    if (!existing.speakers.includes(resource.speakerName)) {
-      existing.speakers.push(resource.speakerName);
+    for (const speaker of speakers) {
+      if (!existing.speakers.includes(speaker)) {
+        existing.speakers.push(speaker);
+      }
     }
     if (
       !existing.description &&
@@ -271,7 +300,11 @@ export function groupResourcesBySession(
     ) {
       existing.description = resource.description.trim();
     }
-    existing.resources.push(resource);
+    if (!existing.resources.some((item) =>
+      item.resourceType === resource.resourceType && item.resourceUrl === resource.resourceUrl
+    )) {
+      existing.resources.push(resource);
+    }
   }
 
   return Array.from(groups.values());
@@ -372,8 +405,75 @@ export function parseSimpleYamlMapping(text: string): Record<string, string> {
   return result;
 }
 
-export function parseSpeakerFrontmatter(markdown: string): Record<string, string> {
-  return parseSimpleYamlMapping(markdown);
+export interface ArchiveSpeakerSession {
+  sessionTitle?: string;
+  coSpeakers?: string[];
+  slides?: string;
+  repository?: string;
+  recording?: string;
+}
+
+export interface ArchiveSpeakerFrontmatter extends ArchiveSpeakerSession {
+  name?: string;
+  github?: string;
+  additionalSessions?: ArchiveSpeakerSession[];
+}
+
+function isMapping(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function parseSpeakerSession(fields: Record<string, unknown>): ArchiveSpeakerSession {
+  const session: ArchiveSpeakerSession = {};
+  for (const key of ['sessionTitle', 'slides', 'repository', 'recording'] as const) {
+    if (fields[key] !== undefined && fields[key] !== null) {
+      if (typeof fields[key] !== 'string') {
+        throw new Error(`Speaker ${key} must be a string`);
+      }
+      session[key] = fields[key].trim();
+    }
+  }
+  if (fields.coSpeakers !== undefined && fields.coSpeakers !== null) {
+    if (!Array.isArray(fields.coSpeakers) || !fields.coSpeakers.every((handle) =>
+      typeof handle === 'string' && /^@?[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(handle.trim())
+    )) {
+      throw new Error('Speaker coSpeakers must be an array of GitHub handles');
+    }
+    session.coSpeakers = [...new Set(fields.coSpeakers.map(normalizeSpeakerHandle))];
+  }
+  return session;
+}
+
+export function parseSpeakerFrontmatter(markdown: string): ArchiveSpeakerFrontmatter {
+  const frontmatter = markdown.replace(/^\uFEFF/, '').match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!frontmatter) {
+    throw new Error('Missing speaker frontmatter');
+  }
+  const fields: unknown = parse(frontmatter[1], { maxAliasCount: 0 });
+  if (!isMapping(fields)) {
+    throw new Error('Speaker frontmatter must be a mapping');
+  }
+  const speaker: ArchiveSpeakerFrontmatter = parseSpeakerSession(fields);
+  for (const key of ['name', 'github'] as const) {
+    if (fields[key] !== undefined && fields[key] !== null) {
+      if (typeof fields[key] !== 'string') {
+        throw new Error(`Speaker ${key} must be a string`);
+      }
+      speaker[key] = fields[key].trim();
+    }
+  }
+  if (fields.additionalSessions !== undefined && fields.additionalSessions !== null) {
+    if (!Array.isArray(fields.additionalSessions)) {
+      throw new Error('Speaker additionalSessions must be an array');
+    }
+    speaker.additionalSessions = fields.additionalSessions.map((session) => {
+      if (!isMapping(session)) {
+        throw new Error('Additional session must be a mapping');
+      }
+      return parseSpeakerSession(session);
+    });
+  }
+  return speaker;
 }
 
 /**
@@ -428,30 +528,37 @@ async function fetchWithTimeout(
 
 /** Map speaker.md frontmatter resource fields to PastEventCard speakerResources. */
 export function speakerResourcesFromFrontmatter(
-  fields: Record<string, string>
+  fields: ArchiveSpeakerFrontmatter
 ): ArchiveSpeakerResource[] {
   const speakerName = fields.name?.trim() || fields.github?.trim() || 'Speaker';
-  const sessionTitle = fields.sessionTitle?.trim() || 'Session resources';
+  const speakerGithub = fields.github ? normalizeSpeakerHandle(fields.github) : undefined;
   const resources: ArchiveSpeakerResource[] = [];
 
-  const candidates: Array<[string, ArchiveSpeakerResourceType, string]> = [
+  const candidates: Array<[
+    'slides' | 'repository' | 'recording', ArchiveSpeakerResourceType, string
+  ]> = [
     ['slides', 'slides', 'Slides'],
     ['repository', 'github', 'Repository'],
     ['recording', 'recording', 'Recording'],
   ];
 
-  for (const [key, resourceType, label] of candidates) {
-    const resourceUrl = fields[key];
-    if (!isHttpUrl(resourceUrl)) {
-      continue;
+  for (const session of [fields, ...(fields.additionalSessions ?? [])]) {
+    const sessionTitle = session.sessionTitle?.trim() || 'Session resources';
+    for (const [key, resourceType, label] of candidates) {
+      const resourceUrl = session[key];
+      if (!isHttpUrl(resourceUrl)) {
+        continue;
+      }
+      resources.push({
+        speakerName,
+        ...(speakerGithub ? { speakerGithub } : {}),
+        ...(session.coSpeakers ? { coSpeakers: session.coSpeakers } : {}),
+        sessionTitle,
+        resourceTitle: `${sessionTitle} — ${label}`,
+        resourceUrl,
+        resourceType,
+      });
     }
-    resources.push({
-      speakerName,
-      sessionTitle,
-      resourceTitle: `${sessionTitle} — ${label}`,
-      resourceUrl,
-      resourceType,
-    });
   }
 
   return resources;
@@ -465,7 +572,13 @@ export function mergeSpeakerResources(
   const merged: ArchiveSpeakerResource[] = [];
 
   for (const resource of [...fromArchive, ...local]) {
-    const key = `${resource.resourceType}|${resource.resourceUrl}`;
+    const key = JSON.stringify([
+      normalizeSessionKey(resource.sessionTitle ?? ''),
+      resource.speakerGithub ? normalizeSpeakerHandle(resource.speakerGithub) : resource.speakerName,
+      resource.resourceType,
+      resource.resourceUrl,
+      [...(resource.coSpeakers ?? [])].map(normalizeSpeakerHandle).sort(),
+    ]);
     if (seen.has(key)) {
       continue;
     }
@@ -622,18 +735,22 @@ export async function getArchiveSpeakerResources(
       speakerDirs.map(async (dir) => {
         const speakerMdUrl = getArchiveRawFileUrl(speakersUrl, `${dir.name}/speaker.md`);
         if (!speakerMdUrl || !isIngestibleRawArchiveUrl(speakerMdUrl)) {
-          return { failed: false, resources: [] as ArchiveSpeakerResource[] };
+          return { failed: false, fields: undefined };
         }
 
         const markdown = await fetchText(speakerMdUrl, fetchImpl);
         if (markdown === null) {
-          return { failed: true, resources: [] as ArchiveSpeakerResource[] };
+          return { failed: true, fields: undefined };
         }
 
-        return {
-          failed: false,
-          resources: speakerResourcesFromFrontmatter(parseSpeakerFrontmatter(markdown)),
-        };
+        try {
+          const fields = parseSpeakerFrontmatter(markdown);
+          fields.github ||= dir.name;
+          return { failed: false, fields };
+        } catch (error) {
+          console.warn(`Unable to parse archive speaker from ${speakerMdUrl}`, error);
+          return { failed: true, fields: undefined };
+        }
       })
     );
 
@@ -641,7 +758,27 @@ export async function getArchiveSpeakerResources(
       speakerResourcesCache.delete(speakersUrl);
     }
 
-    return perSpeaker.flatMap((result) => result.resources);
+    const speakerNames = new Map<string, string>();
+    for (const { fields } of perSpeaker) {
+      if (fields?.github) {
+        speakerNames.set(normalizeSpeakerHandle(fields.github), fields.name || fields.github);
+      }
+    }
+    return perSpeaker.flatMap(({ fields }) => {
+      if (!fields) {
+        return [];
+      }
+      // Keep attribution rows for co-presenters without resource-bearing files;
+      // grouping combines these credits before collapsing shared links.
+      return speakerResourcesFromFrontmatter(fields).flatMap((resource) => [
+        resource,
+        ...(resource.coSpeakers ?? []).map((handle) => ({
+          ...resource,
+          speakerName: speakerNames.get(normalizeSpeakerHandle(handle)) ?? normalizeSpeakerHandle(handle),
+          speakerGithub: normalizeSpeakerHandle(handle),
+        })),
+      ]);
+    });
   })();
 
   speakerResourcesCache.set(speakersUrl, pending);

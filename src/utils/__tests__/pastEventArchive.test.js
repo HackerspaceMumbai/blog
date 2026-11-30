@@ -325,6 +325,7 @@ slides: https://example.com/anshul.pdf
     await expect(getArchiveSpeakerResources(`${archiveUrl}/speakers`, fetchImpl)).resolves.toEqual([
       {
         speakerName: 'Anshul',
+        speakerGithub: 'anshul2209',
         sessionTitle: 'Talk',
         resourceTitle: 'Talk — Slides',
         resourceUrl: 'https://example.com/anshul.pdf',
@@ -351,6 +352,7 @@ recording: https://youtube.com/watch?v=example
     expect(speakerResourcesFromFrontmatter(fields)).toEqual([
       {
         speakerName: 'Anas Khan',
+        speakerGithub: 'anxkhn',
         sessionTitle: 'One Interface, Infinite Agents',
         resourceTitle: 'One Interface, Infinite Agents — Slides',
         resourceUrl: 'https://speakerdeck.com/example/deck',
@@ -358,6 +360,7 @@ recording: https://youtube.com/watch?v=example
       },
       {
         speakerName: 'Anas Khan',
+        speakerGithub: 'anxkhn',
         sessionTitle: 'One Interface, Infinite Agents',
         resourceTitle: 'One Interface, Infinite Agents — Repository',
         resourceUrl: 'https://github.com/example/session',
@@ -365,6 +368,7 @@ recording: https://youtube.com/watch?v=example
       },
       {
         speakerName: 'Anas Khan',
+        speakerGithub: 'anxkhn',
         sessionTitle: 'One Interface, Infinite Agents',
         resourceTitle: 'One Interface, Infinite Agents — Recording',
         resourceUrl: 'https://youtube.com/watch?v=example',
@@ -424,6 +428,111 @@ recording: https://youtube.com/watch?v=example
       resourceType: 'slides',
     })).toBe('Caching at the Gateway');
     expect(getResourceChipLabel('github')).toBe('Repository');
+  });
+
+  it('parses nested sessions, YAML quoting, folded titles and per-session co-presenters', () => {
+    const fields = parseSpeakerFrontmatter(`---
+name: 'Alice O''Brien'
+github: alice
+sessionTitle: "First: session" # first talk
+coSpeakers: [bob]
+slides: https://example.com/shared.pdf
+additionalSessions:
+  - sessionTitle: >-
+      Second
+      session
+    coSpeakers:
+      - carol
+    recording: https://example.com/second
+  - sessionTitle: Solo
+    slides: https://example.com/shared.pdf
+---
+`);
+    const resources = speakerResourcesFromFrontmatter(fields);
+    expect(resources.map((resource) => [resource.sessionTitle, resource.coSpeakers])).toEqual([
+      ['First: session', ['bob']],
+      ['Second session', ['carol']],
+      ['Solo', undefined],
+    ]);
+    expect(resources[0]).toMatchObject({ speakerName: "Alice O'Brien", speakerGithub: 'alice' });
+    expect(groupResourcesBySession(mergeSpeakerResources(resources))).toHaveLength(3);
+  });
+
+  it('merges normalized sessions and presenter credits before deduplicating shared links', () => {
+    const resources = mergeSpeakerResources([
+      {
+        speakerName: 'Alice', speakerGithub: 'alice', coSpeakers: ['@BOB', 'bob'],
+        sessionTitle: 'Building  Agents', resourceTitle: 'Slides',
+        resourceType: 'slides', resourceUrl: 'https://example.com/shared',
+      },
+      {
+        speakerName: 'Bob Smith', speakerGithub: 'bob', coSpeakers: ['alice'],
+        sessionTitle: ' building agents ', resourceTitle: 'Slides',
+        resourceType: 'slides', resourceUrl: 'https://example.com/shared',
+      },
+    ]);
+    expect(resources).toHaveLength(2);
+    const groups = groupResourcesBySession(resources);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].speakers).toEqual(['Alice', 'Bob Smith']);
+    expect(groups[0].resources).toHaveLength(1);
+    expect(groups[0].title).toBe('Building  Agents');
+  });
+
+  it('resolves names from resource-free speaker files and credits unmerged co-presenters', async () => {
+    const speakerFiles = {
+      alice: `---
+name: Alice
+github: alice
+sessionTitle: Joint session
+coSpeakers: [bob, missing]
+slides: https://example.com/shared
+additionalSessions:
+  - sessionTitle: Solo session
+    recording: https://example.com/solo
+---
+`,
+      bob: `---
+name: Bob Smith
+github: bob
+sessionTitle: Joint session
+coSpeakers: [alice]
+---
+`,
+    };
+    const fetchImpl = async (url) => String(url).includes('/contents/')
+      ? { ok: true, json: async () => Object.keys(speakerFiles).map((name) => ({ name, type: 'dir' })) }
+      : { ok: true, text: async () => speakerFiles[String(url).includes('/alice/') ? 'alice' : 'bob'] };
+    const resources = await getArchiveSpeakerResources(`${archiveUrl}/speakers`, fetchImpl);
+    const groups = groupResourcesBySession(mergeSpeakerResources(resources));
+    expect(groups).toHaveLength(2);
+    expect(groups[0].speakers).toEqual(['Alice', 'Bob Smith', 'missing']);
+    expect(groups[0].resources).toHaveLength(1);
+    expect(groups[1].speakers).toEqual(['Alice']);
+  });
+
+  it('rejects malformed speaker structures and retries invalid YAML without losing local resources', async () => {
+    expect(() => parseSpeakerFrontmatter('---\ncoSpeakers: bob\n---')).toThrow(/coSpeakers/);
+    expect(() => parseSpeakerFrontmatter('---\nadditionalSessions: [false]\n---')).toThrow(/mapping/);
+    let attempts = 0;
+    const fetchImpl = async (url) => {
+      if (String(url).includes('/contents/')) {
+        return { ok: true, json: async () => [{ name: 'alice', type: 'dir' }] };
+      }
+      attempts += 1;
+      return { ok: true, text: async () => attempts === 1
+        ? '---\nadditionalSessions: [\n---'
+        : '---\nname: Alice\nsessionTitle: Recovered\nslides: https://example.com/slides\n---' };
+    };
+    const local = [{
+      speakerName: 'Local', resourceTitle: 'Local', resourceType: 'slides',
+      resourceUrl: 'https://example.com/local',
+    }];
+    expect(mergeSpeakerResources(await getArchiveSpeakerResources(`${archiveUrl}/speakers`, fetchImpl), local))
+      .toEqual(local);
+    expect(await getArchiveSpeakerResources(`${archiveUrl}/speakers`, fetchImpl))
+      .toEqual([expect.objectContaining({ sessionTitle: 'Recovered' })]);
+    expect(attempts).toBe(2);
   });
 
   it('groups local resources that share a talk title without sessionTitle', () => {
