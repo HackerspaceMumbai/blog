@@ -6,12 +6,13 @@ import {
   getExternalMediaLinks,
   groupResourcesBySession,
   isSafeArchiveUrl,
+  resolveSpeakerResourceUrls,
   type PastEventArchiveLinks,
   type ArchiveSpeakerResource,
-} from '../utils/pastEventArchive';
-import { resolveResourceUrl, getEventSlug, isValidResourceUrl } from '../utils/resourceUrl';
-import type { FeaturedSessionPremiere } from '../utils/premiere';
-import { isPremiereSession } from '../utils/premiere';
+} from '../utils/pastEventArchive.ts';
+import { getEventSlug } from '../utils/resourceUrl.ts';
+import type { FeaturedSessionPremiere } from '../utils/premiere.ts';
+import { isPremiereSession } from '../utils/premiere.ts';
 import type { ImageMetadata } from 'astro';
 
 export interface EventHighlight {
@@ -58,13 +59,7 @@ const formattedDate = new Intl.DateTimeFormat('en-US', {
 }).format(date);
 
 const eventSlug = getEventSlug(eventId);
-const resolvedResources = speakerResources
-  .filter((resource) => isValidResourceUrl(resource.resourceUrl))
-  .map((resource) => ({
-    ...resource,
-    resourceUrl: resolveResourceUrl(resource.resourceUrl, eventSlug),
-  }))
-  .filter((resource) => resource.resourceUrl);
+const resolvedResources = resolveSpeakerResourceUrls(speakerResources, eventSlug);
 
 const sessions = groupResourcesBySession(resolvedResources);
 

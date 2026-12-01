@@ -141,7 +141,7 @@ export function getPremiereWatchLabel(state: PremiereLifecycleState): string {
 }
 
 function normalizeSessionTitle(title: string): string {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return title.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 }
 
 /** The parts of a grouped session card used to bind the premiere. */
@@ -153,9 +153,8 @@ export interface PremiereSessionMatchInput {
 /**
  * Decide whether a session card belongs to the promoted premiere.
  *
- * Matching is speaker-first: the archive's speaker `name` is a stable key, while
- * `sessionTitle` is free text that upstream can reword at any time. Titles are
- * only a fallback for archives that list the session without the speaker name.
+ * Titles (including configured aliases) identify the session, since a speaker
+ * can present multiple talks. Speaker names are a fallback only without a title.
  */
 export function isPremiereSession(
   session: PremiereSessionMatchInput | string,
@@ -168,15 +167,15 @@ export function isPremiereSession(
   const input: PremiereSessionMatchInput =
     typeof session === 'string' ? { title: session } : session ?? {};
 
-  const normalizedSpeaker = normalizeSessionTitle(premiere.speakerName ?? '');
-  if (
-    normalizedSpeaker &&
-    (input.speakers ?? []).some((name) => normalizeSessionTitle(name ?? '') === normalizedSpeaker)
-  ) {
-    return true;
+  // Speaker matching applies only when no title was supplied; a supplied title
+  // that normalizes to nothing (e.g. punctuation only) never matches.
+  if (!input.title?.trim()) {
+    const normalizedSpeaker = normalizeSessionTitle(premiere.speakerName ?? '');
+    return Boolean(normalizedSpeaker) &&
+      (input.speakers ?? []).some((name) => normalizeSessionTitle(name ?? '') === normalizedSpeaker);
   }
 
-  const normalizedTitle = normalizeSessionTitle(input.title ?? '');
+  const normalizedTitle = normalizeSessionTitle(input.title);
   if (!normalizedTitle) {
     return false;
   }

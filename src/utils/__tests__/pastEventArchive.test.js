@@ -23,6 +23,8 @@ import {
   groupResourcesBySession,
   getSessionGroupKey,
   isEventLevelResource,
+  isSessionCreditOnly,
+  resolveSpeakerResourceUrls,
   getResourceChipLabel,
 } from '../pastEventArchive';
 
@@ -325,6 +327,7 @@ slides: https://example.com/anshul.pdf
     await expect(getArchiveSpeakerResources(`${archiveUrl}/speakers`, fetchImpl)).resolves.toEqual([
       {
         speakerName: 'Anshul',
+        speakerGithub: 'anshul2209',
         sessionTitle: 'Talk',
         resourceTitle: 'Talk — Slides',
         resourceUrl: 'https://example.com/anshul.pdf',
@@ -351,6 +354,7 @@ recording: https://youtube.com/watch?v=example
     expect(speakerResourcesFromFrontmatter(fields)).toEqual([
       {
         speakerName: 'Anas Khan',
+        speakerGithub: 'anxkhn',
         sessionTitle: 'One Interface, Infinite Agents',
         resourceTitle: 'One Interface, Infinite Agents — Slides',
         resourceUrl: 'https://speakerdeck.com/example/deck',
@@ -358,6 +362,7 @@ recording: https://youtube.com/watch?v=example
       },
       {
         speakerName: 'Anas Khan',
+        speakerGithub: 'anxkhn',
         sessionTitle: 'One Interface, Infinite Agents',
         resourceTitle: 'One Interface, Infinite Agents — Repository',
         resourceUrl: 'https://github.com/example/session',
@@ -365,6 +370,7 @@ recording: https://youtube.com/watch?v=example
       },
       {
         speakerName: 'Anas Khan',
+        speakerGithub: 'anxkhn',
         sessionTitle: 'One Interface, Infinite Agents',
         resourceTitle: 'One Interface, Infinite Agents — Recording',
         resourceUrl: 'https://youtube.com/watch?v=example',
@@ -424,6 +430,223 @@ recording: https://youtube.com/watch?v=example
       resourceType: 'slides',
     })).toBe('Caching at the Gateway');
     expect(getResourceChipLabel('github')).toBe('Repository');
+  });
+
+  it('parses nested sessions, YAML quoting, folded titles and per-session co-presenters', () => {
+    const fields = parseSpeakerFrontmatter(`---
+name: 'Alice O''Brien'
+github: alice
+sessionTitle: "First: session" # first talk
+coSpeakers: [bob]
+slides: https://example.com/shared.pdf
+additionalSessions:
+  - sessionTitle: >-
+      Second
+      session
+    coSpeakers:
+      - carol
+    recording: https://example.com/second
+  - sessionTitle: Solo
+    slides: https://example.com/shared.pdf
+---
+`);
+    const resources = speakerResourcesFromFrontmatter(fields);
+    expect(resources.map((resource) => [resource.sessionTitle, resource.coSpeakers])).toEqual([
+      ['First: session', ['bob']],
+      ['Second session', ['carol']],
+      ['Solo', undefined],
+    ]);
+    expect(resources[0]).toMatchObject({ speakerName: "Alice O'Brien", speakerGithub: 'alice' });
+    expect(groupResourcesBySession(mergeSpeakerResources(resources))).toHaveLength(3);
+  });
+
+  it('merges normalized sessions and presenter credits before deduplicating shared links', () => {
+    const resources = mergeSpeakerResources([
+      {
+        speakerName: 'Alice', speakerGithub: 'alice', coSpeakers: ['@BOB', 'bob'],
+        sessionTitle: 'Building  Agents', resourceTitle: 'Slides',
+        resourceType: 'slides', resourceUrl: 'https://example.com/shared',
+      },
+      {
+        speakerName: 'Bob Smith', speakerGithub: 'bob', coSpeakers: ['alice'],
+        sessionTitle: ' building agents ', resourceTitle: 'Slides',
+        resourceType: 'slides', resourceUrl: 'https://example.com/shared',
+      },
+    ]);
+    expect(resources).toHaveLength(2);
+    const groups = groupResourcesBySession(resources);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].speakers).toEqual(['Alice', 'Bob Smith']);
+    expect(groups[0].resources).toHaveLength(1);
+    expect(groups[0].title).toBe('Building  Agents');
+  });
+
+  it('lets archive rows supersede stale local links and keeps the first real speaker name', () => {
+    const archive = [
+      {
+        speakerName: 'Bob Smith', speakerGithub: 'bob', sessionTitle: 'New title',
+        resourceTitle: 'Slides', resourceType: 'slides', resourceUrl: 'https://example.com/deck',
+      },
+      {
+        speakerName: 'Carol', speakerGithub: 'carol', sessionTitle: 'Other talk',
+        resourceTitle: 'Slides', resourceType: 'slides', resourceUrl: 'https://example.com/deck',
+      },
+    ];
+    const local = [
+      {
+        speakerName: 'bob', speakerGithub: 'bob', sessionTitle: 'Old title',
+        resourceTitle: 'Slides', resourceType: 'slides', resourceUrl: 'https://example.com/deck',
+      },
+      {
+        speakerName: 'bob', speakerGithub: 'bob', sessionTitle: 'Local only',
+        resourceTitle: 'Video', resourceType: 'video', resourceUrl: 'https://example.com/local',
+      },
+      {
+        speakerName: 'Legacy', resourceTitle: 'Slides', resourceType: 'slides',
+        resourceUrl: 'https://example.com/deck',
+      },
+      {
+        speakerName: 'Dave', speakerGithub: 'dave', sessionTitle: 'Distinct talk',
+        resourceTitle: 'Slides', resourceType: 'slides', resourceUrl: 'https://example.com/deck',
+      },
+    ];
+    const merged = mergeSpeakerResources(archive, local);
+    expect(merged.map((resource) => resource.sessionTitle)).toEqual([
+      'New title', 'Other talk', 'Local only', 'Distinct talk',
+    ]);
+    const groups = groupResourcesBySession(merged);
+    expect(groups.map((group) => group.speakers)).toEqual([['Bob Smith'], ['Carol'], ['Bob Smith'], ['Dave']]);
+  });
+
+  it('resolves names from resource-free speaker files and credits unmerged co-presenters', async () => {
+    const speakerFiles = {
+      alice: `---
+name: Alice
+github: alice
+sessionTitle: Joint session
+coSpeakers: [bob, missing]
+slides: https://example.com/shared
+additionalSessions:
+  - sessionTitle: Solo session
+    recording: https://example.com/solo
+---
+`,
+      bob: `---
+name: Bob Smith
+github: bob
+sessionTitle: Joint session
+coSpeakers: [alice]
+---
+`,
+    };
+    const fetchImpl = async (url) => String(url).includes('/contents/')
+      ? { ok: true, json: async () => Object.keys(speakerFiles).map((name) => ({ name, type: 'dir' })) }
+      : { ok: true, text: async () => speakerFiles[String(url).includes('/alice/') ? 'alice' : 'bob'] };
+    const resources = await getArchiveSpeakerResources(`${archiveUrl}/speakers`, fetchImpl);
+    const groups = groupResourcesBySession(mergeSpeakerResources(resources));
+    expect(groups).toHaveLength(2);
+    expect(groups[0].speakers).toEqual(['Alice', 'Bob Smith', 'missing']);
+    expect(groups[0].resources).toHaveLength(1);
+    expect(groups[1].speakers).toEqual(['Alice']);
+  });
+
+  it('keeps resource-free sessions from the real multi-session archive shape as credits', async () => {
+    const workshop = 'From Issue to PR: .NET × GitHub Copilot × Docker Sandboxes Workshop and Mini-Hackathon';
+    const speakerFiles = {
+      indcoder: `---
+name: Augustine Correa
+github: indcoder
+sessionTitle: "GitHub Universe 2026 Recap: What's Next for Developers?"
+additionalSessions:
+  - sessionTitle: ".NET Conf 2026 Recap: What's New and Why It Matters"
+  - sessionTitle: "${workshop}"
+---
+`,
+      monali45: `---
+name: Monali Nayak
+github: monali45
+sessionTitle: "Safe Agent Sandbox: Securing Autonomous AI Code Execution with Docker"
+additionalSessions:
+  - sessionTitle: "${workshop}"
+    slides: https://example.com/workshop.pdf
+---
+`,
+    };
+    const fetchImpl = async (url) => {
+      if (String(url).includes('/contents/')) {
+        return { ok: true, json: async () => [
+          { name: '.gitkeep', type: 'file' },
+          ...Object.keys(speakerFiles).map((name) => ({ name, type: 'dir' })),
+        ] };
+      }
+      const handle = Object.keys(speakerFiles).find((name) => String(url).includes(`/${name}/`));
+      return { ok: true, text: async () => speakerFiles[handle] };
+    };
+    const resources = await getArchiveSpeakerResources(`${archiveUrl}/speakers`, fetchImpl);
+    expect(resources.filter(isSessionCreditOnly).every((resource) =>
+      resource.resourceUrl === '' && resource.resourceType === 'other'
+    )).toBe(true);
+    const groups = groupResourcesBySession(resolveSpeakerResourceUrls(mergeSpeakerResources(resources), 'event'));
+    expect(groups.map((group) => [group.title, group.speakers, group.resources.length])).toEqual([
+      ["GitHub Universe 2026 Recap: What's Next for Developers?", ['Augustine Correa'], 0],
+      [".NET Conf 2026 Recap: What's New and Why It Matters", ['Augustine Correa'], 0],
+      [workshop, ['Augustine Correa', 'Monali Nayak'], 1],
+      ['Safe Agent Sandbox: Securing Autonomous AI Code Execution with Docker', ['Monali Nayak'], 0],
+    ]);
+    expect(groups[2].resources[0].resourceUrl).toBe('https://example.com/workshop.pdf');
+    expect(speakerResourcesFromFrontmatter({ name: 'No Title' })).toEqual([]);
+  });
+
+  it('resolves renderable URLs while keeping credit rows and dropping unsafe links', () => {
+    const credit = {
+      speakerName: 'Alice', sessionTitle: 'Talk', resourceTitle: 'Talk',
+      resourceUrl: '', resourceType: 'other',
+    };
+    expect(resolveSpeakerResourceUrls([
+      credit,
+      { ...credit, resourceTitle: 'Deck', resourceType: 'slides', resourceUrl: './resources/deck.pdf' },
+      { ...credit, resourceTitle: 'Bad', resourceType: 'slides', resourceUrl: 'javascript:alert(1)' },
+    ], 'nov-2026')).toEqual([
+      credit,
+      expect.objectContaining({ resourceUrl: '/content/past-events/nov-2026/resources/deck.pdf' }),
+    ]);
+  });
+
+  it('optionally keeps legacy event-level rows for cards without an archive footer', () => {
+    const legacy = [{
+      speakerName: 'Event Archive',
+      resourceTitle: 'Meetup canonical archive',
+      resourceUrl: archiveUrl,
+      resourceType: 'github',
+    }];
+    expect(groupResourcesBySession(legacy)).toEqual([]);
+    expect(groupResourcesBySession(legacy, { includeEventLevel: true })).toEqual([
+      expect.objectContaining({ speakers: ['Event Archive'], resources: legacy }),
+    ]);
+  });
+
+  it('rejects malformed speaker structures and retries invalid YAML without losing local resources', async () => {
+    expect(() => parseSpeakerFrontmatter('---\ncoSpeakers: bob\n---')).toThrow(/coSpeakers/);
+    expect(() => parseSpeakerFrontmatter('---\nadditionalSessions: [false]\n---')).toThrow(/mapping/);
+    let attempts = 0;
+    const fetchImpl = async (url) => {
+      if (String(url).includes('/contents/')) {
+        return { ok: true, json: async () => [{ name: 'alice', type: 'dir' }] };
+      }
+      attempts += 1;
+      return { ok: true, text: async () => attempts === 1
+        ? '---\nadditionalSessions: [\n---'
+        : '---\nname: Alice\nsessionTitle: Recovered\nslides: https://example.com/slides\n---' };
+    };
+    const local = [{
+      speakerName: 'Local', resourceTitle: 'Local', resourceType: 'slides',
+      resourceUrl: 'https://example.com/local',
+    }];
+    expect(mergeSpeakerResources(await getArchiveSpeakerResources(`${archiveUrl}/speakers`, fetchImpl), local))
+      .toEqual(local);
+    expect(await getArchiveSpeakerResources(`${archiveUrl}/speakers`, fetchImpl))
+      .toEqual([expect.objectContaining({ sessionTitle: 'Recovered' })]);
+    expect(attempts).toBe(2);
   });
 
   it('groups local resources that share a talk title without sessionTitle', () => {

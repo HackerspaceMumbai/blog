@@ -39,13 +39,33 @@ event detail pages fetch it on demand and memoize successful results per Worker
 isolate. Both use local frontmatter when archive data is unavailable:
 
 - Prefer `event.yml` for title, date, description, and venue/city when available
-- Merge speaker resources from `speakers/*/speaker.md` frontmatter (`slides`,
-  `repository`, `recording`) ahead of local `speakerResources`
-- Preserve each speaker's `sessionTitle` on ingested resources; the event detail
-  page groups resources into **Sessions** by that title (falling back to the
-  resource title when `sessionTitle` is absent)
+- Parse YAML frontmatter from `speakers/*/speaker.md` and import `slides`,
+  `repository`, and `recording` from both the first session and every entry in
+  `additionalSessions`. Merge these ahead of local `speakerResources`.
+- A titled session without any resource URL is still imported as a credit-only
+  row (empty `resourceUrl`), so its title and presenters render on the event
+  detail page and listing card. No resource links are invented for it.
+- Preserve `sessionTitle`, `github` (as `speakerGithub`), and session-specific
+  `coSpeakers`. Each co-presenter should submit their own speaker file repeating
+  the same session title; do not inherit the first session's co-presenters or
+  links into additional sessions.
+- Group **Sessions** by case-insensitive, whitespace-normalized title, retaining
+  the first title for display (falling back to the resource title when absent).
+  Merge presenter credits before deduplicating identical resource links within
+  a session. The same link can still appear in distinct sessions.
+- Resolve `coSpeakers` GitHub handles to names from any speaker file in the event,
+  including files without resource links; use the handle until that file exists.
+  Co-presenters are credited even before their own PR merges.
+- Existing local `speakerResources` remain valid; `speakerGithub` and
+  `coSpeakers` are optional. Invalid speaker YAML is logged and skipped without
+  overriding local resources, and unsuccessful loads are retried.
+- Session premiere links match the configured title or `sessionTitleAliases`,
+  not every talk by the promoted speaker. Add an alias when renaming a promoted
+  session in the archive.
 - Event-level rows such as a "canonical archive" GitHub link are excluded from
-  Sessions and belong in the detail page archive footer instead
+  Sessions and belong in the detail page archive footer instead. Listing cards
+  without any `archiveLinks` keep these legacy rows as resources, since there is
+  no archive footer to show them.
 - Optional detail-page storytelling fields (local only, not fetched from the
   archive): `highlights`, `recapPostSlug`, and `recapExcerpt`. When both recap
   fields are set, the page shows a teaser that links to the blog post. Omit them
