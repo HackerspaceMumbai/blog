@@ -701,12 +701,12 @@ body {
     font-size: 16px; /* Prevents zoom on iOS */
   }
   
-  /* Fix for mobile touch targets */
+  /* Fix for mobile touch targets without distorting inline prose links */
   button,
   input,
   select,
   textarea,
-  a {
+  a:where(:not(.prose a)) {
     min-height: 44px;
     min-width: 44px;
   }

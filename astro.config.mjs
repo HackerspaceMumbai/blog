@@ -3,6 +3,8 @@ import { defineConfig } from 'astro/config';
 
 import mdx from '@astrojs/mdx';
 import cloudflare from '@astrojs/cloudflare';
+import rehypeSlug from 'rehype-slug';
+import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 
 import tailwindcss from '@tailwindcss/vite';
 
@@ -10,6 +12,12 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://hackmum.in',
   integrations: [mdx()],
+  markdown: {
+    rehypePlugins: [
+      rehypeSlug,
+      [rehypeAutolinkHeadings, { behavior: 'wrap' }]
+    ]
+  },
   output: 'static',
   adapter: cloudflare({
     imageService: { build: 'compile', runtime: 'cloudflare-binding' }

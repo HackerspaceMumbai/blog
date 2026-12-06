@@ -1,4 +1,5 @@
 ---
+import { getCollection } from "astro:content";
 import Layout from "../components/Layout.astro";
 import HeroSection from "../components/HeroSection.astro";
 import heroBackground from '../assets/images/hero_background.jpg';
@@ -6,6 +7,7 @@ import AboutSection from "../components/AboutSection.astro";
 import NewsletterSection from "../components/NewsletterSection.astro";
 import CommunityIntro from "../components/CommunityIntro.astro";
 import UpcomingEventAnnouncement from "../components/UpcomingEventAnnouncement.astro";
+import FeaturedBlogPost from "../components/FeaturedBlogPost.astro";
 import CommunityMetrics from "../components/CommunityMetrics.astro";
 import IdeaSection from "../components/IdeaSection.astro";
 import PathSection from "../components/PathSection.astro";
@@ -14,6 +16,9 @@ import QuoteSection from "../components/QuoteSection.astro";
 import CloseCtaSection from "../components/CloseCtaSection.astro";
 import SupportedBy from "../components/SupportedBy.astro";
 import { FEATURED_PREMIERE } from "../data/featuredPremiere.js";
+import { ACTIVE_ANNOUNCEMENT } from "../data/upcomingAnnouncement.js";
+import { getPremiereTimeBounds, resolvePremiereState } from "../utils/premiere.js";
+import { getHighlightedBlogPost } from "../utils/highlightedBlogPost.js";
 
 const FOUNDED_YEAR = 2011;
 const NEW_MEMBERS_THIS_MONTH = 113;
@@ -23,6 +28,21 @@ const stats = {
   membersCount: "5,000+",
   projectsSupported: 60,
 };
+
+// Unified spotlight priority: YouTube Premiere (upcoming/live) > Upcoming Event > Newly Published Blog Post.
+// Note: index.astro is statically prerendered; FeaturedBlogPost pairs build-time selection with
+// /scripts/featured-post-expiry.js so expired highlights hide immediately between scheduled rebuilds.
+const premiereBounds = getPremiereTimeBounds(FEATURED_PREMIERE);
+const isPremiereActiveInHero = Boolean(
+  FEATURED_PREMIERE?.enabled &&
+    premiereBounds &&
+    resolvePremiereState(FEATURED_PREMIERE) !== "post"
+);
+const hasUpcomingAnnouncement = Boolean(ACTIVE_ANNOUNCEMENT);
+const highlightedPost =
+  !isPremiereActiveInHero && !hasUpcomingAnnouncement
+    ? getHighlightedBlogPost(await getCollection("posts"))
+    : null;
 
 export const title = "Hackerspace Mumbai - Mumbai's Largest Open Source Community";
 export const description = "Mumbai's largest open-source community in Mumbai, hosting the city's longest-running tech meetup. Join us for events, workshops, and collaborative learning!";
@@ -43,7 +63,13 @@ export const canonical = "https://hackmum.in/";
     newMembersThisMonth={NEW_MEMBERS_THIS_MONTH}
   />
 
-  <UpcomingEventAnnouncement />
+  {!isPremiereActiveInHero && (
+    hasUpcomingAnnouncement ? (
+      <UpcomingEventAnnouncement />
+    ) : highlightedPost ? (
+      <FeaturedBlogPost post={highlightedPost} />
+    ) : null
+  )}
 
   <CommunityIntro />
 

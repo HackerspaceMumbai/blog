@@ -1,39 +1,1011 @@
 ---
-title: "GitHub Universe ’26 Recap × .NET Conf 2026 Local × Docker Meetup | Mumbai"
+title: "#Nov26MTP: Beyond AI-Generated Code, Towards Trusted Software"
 slug: github-universe-2026-recap-mumbai
-date: 2026-11-20
-description: "Join #Nov26MTP on Saturday, 28 November 2026 at Microsoft Mumbai for GitHub Universe ’26 Recap, .NET Conf 2026 Local, and Docker Meetup. Registration requires approval; final timings will be shared with approved attendees."
-author: "Hackerspace Mumbai"
-cover: "./cover.webp"
+date: 2026-12-04
+description: "A technical recap of #Nov26MTP at Microsoft Mumbai, connecting GitHub Universe 2026, Docker Sandboxes, .NET Conf 2026, Bethuya's .NET 11 evaluation, agentic code review, and a hands-on From Issue to PR workshop."
+author: "Augustine Correa"
+cover: "./cover.jpg"
 tags: ["Nov26MTP", "mumtechup", "GitHub", ".NET", "Docker", "AI"]
 ---
 
-Three developer ecosystems. One Saturday in Mumbai.
+import BlogImage from '../../../components/BlogImage.astro';
+import BlogConclusion from '../../../components/BlogConclusion.astro';
+import GithubUniverseOpening from './nov26mtp-github-universe-overview.jpg';
+import AgenticDevelopmentLifecycle from './nov26mtp-agentic-development-lifecycle.jpg';
+import AugustineCopilotFusionHighPost from './nov26mtp-augustine-copilot-fusion-high-post.png';
+import AgenticSupplyChainSecurity from './nov26mtp-agentic-supply-chain-security.jpg';
+import GithubInfrastructureGrowth from './nov26mtp-github-infrastructure-growth.jpg';
+import GithubUniverseTakeaways from './nov26mtp-github-universe-takeaways.jpg';
+import GitHubCopilotProjects from './nov26mtp-github-copilot-projects.png';
+import MonaliDockerSandbox from './nov26mtp-monali-docker-sandbox.jpg';
+import AugustineAwsSandbox from './nov26mtp-augustine-aw-sbx.jpg';
+import SwarupPatilBrahmastraTweet from './nov26mtp-swarup-patil-brahmastra-tweet.png';
+import AmanExecutionBoundary from './nov26mtp-aman-execution-boundary.png';
+import BethuyaDotnet11AgentEvaluationPlan from './nov26mtp-bethuya-dotnet11-agent-evaluation-plan.png';
+import Dotnet11WhyItMatters from './nov26mtp-dotnet11-why-it-matters.jpg';
+import CodeRabbitSantosh from './nov26mtp-coderabbit-santosh.jpg';
+import MohdCodeReview from './nov26mtp-mohd-code-review.png';
+import LunchShowOfHands from './nov26mtp-lunch-show-of-hands.jpg';
+import LunchConsensus from './nov26mtp-lunch-consensus.jpg';
+import WorkshopHandsOnCoding from './nov26mtp-workshop-hands-on-coding.jpg';
+import WorkshopCollaborativeTroubleshooting from './nov26mtp-workshop-collaborative-troubleshooting.jpg';
+import WorkshopPeerLearning from './nov26mtp-workshop-peer-learning.jpg';
+import RajWalkeXPost from './nov26mtp-raj-walke-x-post.png';
+import RishiHackathonWinner from './nov26mtp-rishi-hackathon-winner.jpg';
+import GithubStickerQuestionRecognition1 from './nov26mtp-github-sticker-question-recognition-1.jpg';
+import GithubStickerQuestionRecognition2 from './nov26mtp-github-sticker-question-recognition-2.jpg';
+import CommunityParticipationRecognition1 from './nov26mtp-community-participation-recognition-1.jpg';
+import CommunityParticipationRecognition2 from './nov26mtp-community-participation-recognition-2.jpg';
+import LokeshBehindTheCamera from './nov26mtp-lokesh-behind-the-camera.png';
 
-Join **#Nov26MTP** on **Saturday, 28 November 2026** at **Microsoft Mumbai** for **GitHub Universe ’26 Recap × .NET Conf 2026 Local × Docker Meetup | Mumbai**. Organized by **Hackerspace Mumbai**, this in-person gathering is part of **Mumbai Technology Meetup (#mumtechup)** and supported by **Docker** and **CodeRabbit**.
 
-## One gathering for builders
+**GitHub Universe 2026 × .NET Conf 2026 × Docker Mumbai**  
+*28 November 2026 | Microsoft Mumbai | Hackerspace Mumbai × #mumtechup*
 
-- **GitHub Universe ’26 Recap:** Explore the announcements, AI-powered developer experiences, tools, and ideas from GitHub Universe, with a focus on what we can actually build.
-- **.NET Conf 2026 Local:** Bring .NET Conf home to Mumbai with conversations and demos around modern .NET, AI, Aspire, Blazor, developer tooling, and real-world application development.
-- **Docker Meetup:** Our first Docker meetup in Mumbai under Docker's new identity. Explore containers, Run on Trust, Docker Sandboxes, Docker AI Governance, and trusted execution for AI agents.
+Three developer ecosystems. One Saturday. And a shared question:
 
-Expect practical talks and live demos rather than keynote replays, open-source projects and experiments, lessons learned, and plenty of time to meet other builders. A hands-on workshop may be added if the right community session fits the programme; any laptop or setup requirements will be shared with registered attendees beforehand.
+**How do we move beyond AI-generated code to software we can actually trust, review, and ship?**
 
-## Registration and venue
+Some meetups are about discovering what's new; others are about rolling up your sleeves and building. For our November edition of #mumtechup (#Nov26MTP), we brought both together.
 
-**[Register on Luma](https://luma.com/7vc4d9xb)**. Registration is **approval-based due to limited venue capacity**.
+On Saturday, 28 November 2026, developers gathered at Microsoft Mumbai for a special edition combining GitHub Universe 2026, .NET Conf 2026, and Docker Mumbai.
 
-- **Date:** Saturday, 28 November 2026
-- **Time:** Final timings will be shared with approved attendees.
-- **Venue:** Microsoft Corporation India Private Limited, 4th Floor, Windsor, off Central Salsette Tramway Road, Kolivery Village, MMRDA Area, Kalina, Santacruz East, Mumbai, Maharashtra 400098, India.
-- **Format:** In person.
-- **Venue access:** Approved attendees will receive access requirements separately.
+At first glance, these might seem like three separate technology conversations. Look closer, and they form a single engineering workflow.
 
-## Have something to share?
+GitHub is changing how developers interact with AI coding agents, coordinate work, and manage the software development lifecycle. Docker is addressing where those agents execute and what they are allowed to access. Meanwhile, .NET continues to evolve as a production platform for modern, AI-integrated applications.
 
-The **#mumtechup call for proposals is open** for lightning talks, technical talks and live demos, and a possible hands-on workshop. First-time speakers are welcome. Side projects, open-source work, capstone projects, experiments, research, lessons learned, and useful failures all count.
+Somewhere in the middle are developers trying to make sense of these changes while building real software.
 
-**[Submit a session on Sessionize](https://sessionize.com/mumtechup)**.
+What made #Nov26MTP especially rewarding was connecting those conference announcements directly to challenges we were encountering in our own Hackerspace Mumbai repositories.
 
-Learn something. Meet other builders. Leave with something new you want to try.
+**We weren't just talking about the future of software development. We were experimenting with it.**
+
+---
+
+## GitHub Universe 2026: From Coding Assistants to Coordinated Development
+
+*Speaker: Augustine Correa*
+
+<BlogImage
+  src={GithubUniverseOpening}
+  alt="Augustine Correa standing beside the GitHub Universe 2026 overview slide listing Copilot Fusion, Copilot Projects, Agent merge, AI security scans and Agent Autofix, AI secret detection, Git on Azure, Copilot Automations, Connectors, Canvases, and Stacked pull requests"
+  wide
+  expandable
+  caption="GitHub Universe 2026 at #Nov26MTP: a visual overview of announcements spanning Copilot Fusion, Projects, agent automation, security, and developer infrastructure."
+/>
+
+GitHub Universe 2026 brought a remarkable range of announcements spanning AI coding agents, security, repository automation, developer infrastructure, and collaboration.
+
+The slide behind me offered a quick visual overview of just how much was changing.
+
+But what interested me most wasn't any single feature. It was the broader direction of AI-assisted software development.
+
+We've moved from autocomplete to conversational coding assistance, and increasingly toward agents capable of taking on larger, more complex tasks.
+
+That shifts the developer's role. Instead of focusing exclusively on writing code, we spend more time defining problems, establishing constraints, coordinating work, reviewing results, and deciding what should ultimately ship.
+
+Rather than treating the announcements as a collection of unrelated features, I organized the recap around five connected themes:
+
+1. **Making It a Reality:** How GitHub is moving from individual coding assistants toward coordinated, agent-driven development.
+2. **Agentic Security:** How we establish appropriate boundaries and controls as agents gain greater autonomy.
+3. **Securing the Supply Chain:** How security and automated remediation evolve alongside AI-assisted development.
+4. **Strengthening the Foundation:** How GitHub is responding to explosive growth in pull requests and agent-driven development activity by scaling and modernizing its infrastructure.
+5. **Humans in the Loop:** Why review, judgment, and accountability remain essential as more of the software development lifecycle becomes automated.
+
+Together, these themes illustrate something bigger than a new generation of coding tools.
+
+**GitHub is evolving the systems through which software is planned, developed, secured, reviewed, and shipped.**
+
+### Making It a Reality: From Individual Agents to Coordinated Development
+
+The first part of the recap explored how GitHub is turning the promise of agentic development into practical workflows.
+
+Copilot Fusion, Copilot Projects, and Agent Merge address different aspects of that challenge: choosing how much effort a task deserves, coordinating work across repositories, and helping pull requests progress toward integration.
+
+But the announcements extended beyond those three capabilities. Copilot Automations, local and cloud sessions, session continuity, and other workflow improvements pointed toward agents becoming more deeply integrated into everyday development.
+
+<BlogImage
+  src={AgenticDevelopmentLifecycle}
+  alt="Augustine Correa pointing to GitHub's circular agentic development lifecycle diagram connecting incoming events (requests, code changes, signals) through Plan, Build, Deploy, and Observe loops to completed deliverables"
+  expandable
+  caption="From requests and code changes to planning, building, deployment, and observation: GitHub's vision of a connected development lifecycle."
+/>
+
+To make that direction tangible, I walked through a real example involving three Hackerspace Mumbai repositories.
+
+#### Copilot Fusion: Choose the Effort, Not the Model
+
+Developers have spent considerable time comparing models, switching between them, and guessing which one works best for a given task. Copilot Fusion approaches this differently: instead of requiring developers to choose a model for every prompt, it orchestrates models and execution strategies based on the effort a task deserves.
+
+With Standard, High, and Max, the decision becomes less about which model to select and more about how much effort, time, and cost you're willing to invest.
+
+But which effort level should you actually use?
+
+I had an opportunity to explore that question during [Devcon 8](https://devcon.org/en/) (Ethereum Devcon in Mumbai), where I attended around seven or eight hands-on workshops over four days. Working through different coding scenarios gave me a chance to experiment with Copilot Fusion beyond a single demonstration—practical hands-on experimentation rather than a controlled benchmark.
+
+And I kept coming back to High.
+
+Not because Max wasn't capable, but because High offered a balance of capability, speed, and premium-request consumption that made sense for my workloads.
+
+I shared that observation on X:
+
+<BlogImage
+  src={AugustineCopilotFusionHighPost}
+  alt="Augustine Correa's November 19 X post sharing his experience with Copilot Fusion High and the resolution rate vs. cost chart"
+  expandable
+  caption="My experience with Copilot Fusion High: balancing capability, speed, and premium-request cost."
+/>
+
+There's also an interesting contrast in how developers approach these trade-offs. Kyle Daigle shared that Fusion Max had become his daily driver, while I found myself gravitating toward High.
+
+Perhaps that's the typical Indian developer in me looking for paisa vasool, or getting the most value for the money! 😄
+
+But there's a practical reason behind that preference.
+
+When I think about the developer communities I work with in Mumbai, value for money matters. Not everyone has the budget to run the most expensive configuration for every task, and I wouldn't recommend doing so without a clear reason.
+
+High has become my preferred default. Max remains an option when a particularly demanding task justifies the additional effort and cost.
+
+And as we discovered while working with Copilot Projects, model orchestration becomes especially useful when a task spans multiple repositories.
+
+#### Copilot Projects: When One Repository Isn't Enough
+
+Most real-world software doesn't live neatly inside a single repository. A seemingly small modification to a data model can ripple into validation, presentation, and downstream consumers elsewhere.
+
+We ran into this exact situation across our Hackerspace Mumbai infrastructure:
+
+- **[`HackerspaceMumbai/events`](https://github.com/HackerspaceMumbai/events)**: Event metadata, archives, and validation workflows.
+- **[`HackerspaceMumbai/blog`](https://github.com/HackerspaceMumbai/blog)**: Our community website and event archive presentation.
+- **[`HackerspaceMumbai/bethuya`](https://github.com/HackerspaceMumbai/bethuya)**: Our community operating system.
+
+The challenge surfaced when we evolved how our systems represent speakers and sessions.
+
+At any developer meetup, a speaker might deliver multiple sessions, and a single session might have two or more co-presenters. Our implementations didn't consistently support either case.
+
+The `events` repository needed additional checks for speaker-submitted pull requests, `blog`'s archive importer assumed one speaker per meetup, and `bethuya` modeled a single speaker per agenda session.
+
+Changing one repository wasn't enough.
+
+**One Objective, Three Parallel Workstreams**
+
+We brought all three repositories into a single **Copilot Project** and agreed on the shared design before generating code.
+
+The implementation was divided into three workstreams:
+
+**1. `events`: Validate richer session metadata**
+
+Introduce a per-session `coSpeakers` list containing GitHub handles, and validate session titles against the agenda.
+
+Cross-file inconsistencies would be reported as warnings rather than automatically failing submissions.
+
+**2. `blog`: Represent multiple sessions and presenters**
+
+Update the event archive importer and presentation logic to support multiple sessions per event and multiple presenters per session.
+
+This ensured the website could correctly represent the richer event metadata.
+
+**3. `bethuya`: Support multiple speakers per agenda session**
+
+Update each agenda session to support a collection of speakers, each with a name and an optional GitHub handle.
+
+With those decisions established, Copilot Projects coordinated separate sessions across the three repositories. Each session handled its own implementation while the shared Project maintained the broader context.
+
+<BlogImage
+  src={GitHubCopilotProjects}
+  alt="Copilot Projects coordinating the three repositories"
+  wide
+  expandable
+  caption="Copilot Projects coordinating parallel workstreams across HackerspaceMumbai/events, blog, and bethuya while Copilot Fusion orchestrates model selection."
+/>
+
+**The Interesting Part Wasn't Just Generating Code**
+
+As the changes progressed through pull requests, the Project helped coordinate bot and human reviews. Real-world software immediately surfaced issues beyond the original specification.
+
+In **Bethuya**, an independent worker uncovered an inconsistency between the archive README and the published schedule, which we folded into the pull request.
+
+A **draft-approval concurrency** finding was intentionally deferred to [**Bethuya issue #125**](https://github.com/HackerspaceMumbai/bethuya/issues/125) rather than expanding scope indefinitely. A **flaky bUnit timeout** was documented in [**issue #124**](https://github.com/HackerspaceMumbai/bethuya/issues/124) instead of being silenced just to turn CI green.
+
+In **`blog`**, CI encountered an Ubuntu runner and Playwright compatibility issue, which we addressed by pinning the affected runners to `ubuntu-24.04`.
+
+None of these issues were why we started the Project, yet they illustrate why production engineering is rarely a straight line from prompt to pull request.
+
+**Implementation is only part of the job. Review findings, CI failures, compatibility fixes, and scope decisions still require human judgment.**
+
+**Three Merged Pull Requests, and Where Copilot Fusion Fit In**
+
+The coordinated implementation resulted in three merged pull requests:
+
+- **[`events` PR #19](https://github.com/HackerspaceMumbai/events/pull/19)**: Co-speaker validation and mismatch warnings.
+- **[`blog` PR #41](https://github.com/HackerspaceMumbai/blog/pull/41)**: Support for multiple sessions and co-presenters.
+- **[`bethuya` PR #123](https://github.com/HackerspaceMumbai/bethuya/pull/123)**: Multiple speakers per agenda session.
+
+During the workflow, **Copilot Fusion** selected `gpt-6.1-terra` for the initial cross-repository investigation and used `Claude Opus 5.5` for a subsequent drafting step.
+
+Copilot Projects coordinated the work across repositories while Copilot Fusion orchestrated model execution. That allowed the maintainer to stay focused on design, review, and scope decisions.
+
+Not a synthetic benchmark. Not a throwaway demo.
+
+**Real repositories, real constraints, real reviews, and three merged pull requests alongside two documented follow-up issues.**
+
+#### Agent Merge: Keeping Pull Requests Moving
+
+Anyone maintaining an active repository knows that opening a pull request is only half the work.
+
+Checks fail, branches go stale, review comments arrive, and tests need another pass. **Agent Merge** extends agent assistance into that post-PR phase, helping changes progress toward integration.
+
+But it also raises a question:
+
+*How much autonomy should an agent have over changes approaching production?*
+
+Our three-repository experience showed why context matters. Some review findings belonged in the current pull request, others deserved separate issues, and some decisions needed explicit maintainer approval.
+
+Looking at Copilot Fusion, Copilot Projects, and Agent Merge together, the pattern is clear: we're delegating larger slices of the software development lifecycle to agents.
+
+And the more responsibility we delegate, the more deliberate we must be about the boundaries within which those agents operate.
+
+### Agentic Security: Autonomy Needs Boundaries
+
+As coding agents gain the ability to inspect repositories, execute commands, modify files, and interact with external services, security can no longer be treated as something applied only after code is written.
+
+Agentic development introduces critical questions around execution boundaries, credential exposure, and network access—especially when deciding what an agent is allowed to read, modify, execute, or reach.
+
+The discussion explored why greater autonomy requires explicit guardrails and visibility into agent activity, connecting directly to Monali Nayak's Docker Sandboxes session on execution isolation and the broader supply-chain attack paths across trust boundaries explored next.
+
+### Securing the Supply Chain
+
+Faster code generation also increases the importance of protecting the software supply chain.
+
+GitHub Universe highlighted developments in AI-assisted security scanning, Agent Autofix, and secret detection, reflecting a broader effort to identify vulnerabilities and risky changes earlier in the development lifecycle.
+
+The challenge isn't simply finding more issues. It's understanding which findings matter, applying appropriate fixes, and ensuring that automated remediation doesn't introduce new problems.
+
+<BlogImage
+  src={AgenticSupplyChainSecurity}
+  alt="Augustine Correa presenting a five-stage GitHub Actions supply-chain attack path diagram progressing across three trust boundaries from an external pull request to shared state, release artifacts, consumer workflows, and executing code reach"
+  expandable
+  caption="Examining a five-stage supply-chain attack path crossing three trust boundaries in an agentic development environment."
+/>
+
+The attack-path diagram illustrated how an apparently ordinary development workflow can cross multiple trust boundaries.
+
+In agentic systems, the risks extend beyond vulnerable application code. Untrusted instructions, compromised dependencies, excessive permissions, and unsafe execution environments can create opportunities for an attacker to influence what an agent does.
+
+That makes provenance, least-privilege access, validation, and review increasingly important.
+
+**As agents produce more changes, security verification must evolve alongside them.**
+
+### Strengthening the Foundation: When AI Accelerates Everything
+
+One of the less glamorous but equally important stories from GitHub Universe 2026 was what happens to developer infrastructure as code volume continues to climb.
+
+As AI-assisted development accelerates, GitHub must support growing volumes of branches, commits, pull requests, reviews, and CI activity. That growth, driven by multiple factors, places increasing pressure on the infrastructure responsible for managing the software development lifecycle.
+
+<BlogImage
+  src={GithubInfrastructureGrowth}
+  alt="Augustine Correa pointing to three upward growth charts on the GitHub Universe 2026 infrastructure slide showing 220 million merged pull requests, 7.38 billion commits, and 30.3 million new repositories per month"
+  expandable
+  caption="GitHub's reported development activity at Universe 2026: 220 million merged pull requests, 7.38 billion commits, and 30.3 million new repositories per month."
+/>
+
+The figures presented were striking:
+
+- **220 million merged pull requests per month**
+- **7.38 billion commits per month**
+- **30.3 million new repositories per month**
+
+These were GitHub's reported figures from the presentation, illustrating the scale of activity its infrastructure was being asked to handle.
+
+GitHub discussed how it was responding by strengthening the underlying platform, including investments in Git infrastructure, horizontal scaling, and performance.
+
+Announcements around **Git on Azure** and improvements to repository infrastructure illustrated the scale of that challenge.
+
+The interesting part wasn't simply making GitHub faster. It was preparing the platform for a world where autonomous agents could generate and coordinate software changes at a pace traditional development workflows weren't designed to handle.
+
+And that creates an interesting tension.
+
+**AI can dramatically increase the rate at which pull requests are created, but infrastructure, CI systems, and human review capacity must still keep up.**
+
+That last point also connected naturally to Santosh Yadav's later session about software factories and the growing bottleneck around code review.
+
+### Humans in the Loop: Responsibility Doesn't Disappear
+
+The final theme brought the discussion back to developers themselves.
+
+As agents take on more work, human involvement doesn't become irrelevant. It changes.
+
+Developers increasingly define intent, establish constraints, evaluate trade-offs, review generated changes, and decide what should be accepted.
+
+Our three-repository Copilot Projects experience demonstrated this in practice. Some findings were addressed immediately, others became follow-up issues, and scope decisions remained with the maintainer.
+
+The objective isn't to remove people from software development.
+
+**It's to give developers more leverage while preserving the judgment and accountability that trustworthy software requires.**
+
+I closed with three practical things developers could try rather than attempting to adopt every new announcement at once.
+
+<BlogImage
+  src={GithubUniverseTakeaways}
+  alt="Augustine Correa presenting the 'The three things to try next week' slide: 01 Try Fusion (compare Standard and High), 02 Give Context (instructions, skills, and tests), and 03 Close a Loop (read-only loop or repeatable task)"
+  expandable
+  caption="Three practical takeaways from GitHub Universe 2026: experiment with Fusion, improve repository context, and automate one safe, repeatable workflow."
+/>
+
+1. **Try Fusion:** Compare Standard and High on a real task, examining quality and cost.
+2. **Give Context:** Improve instructions, skills, and test guidance for one repository.
+3. **Close a Loop:** Use a read-only workflow or automate one safe, repeatable task.
+
+That principle also connected naturally to the day's subsequent discussions about Docker Sandboxes, agentic workflows, and code review.
+
+---
+
+## Docker Sandboxes: Giving Coding Agents Room to Work, Safely
+
+*Speaker: Monali Nayak*
+
+As AI coding agents become more capable, they're no longer limited to suggesting code. They can read files, modify repositories, install dependencies, execute shell commands, and interact with external services.
+
+Giving them unrestricted access to a developer machine or CI environment introduces real risks.
+
+<BlogImage
+  src={MonaliDockerSandbox}
+  alt="Monali Nayak presenting Docker Sandboxes"
+  expandable
+  caption="Monali Nayak presenting how Docker Sandboxes isolate coding agents using microVMs."
+/>
+
+In her session, **Monali Nayak** walked through how **Docker Sandboxes** provide isolated execution environments for coding agents using microVMs, establishing stronger isolation boundaries than ordinary application containers.
+
+The architectural distinction matters. Traditional containers share the host kernel, whereas microVM-based environments run a separate guest kernel.
+
+The discussion moved beyond simply "running an agent inside Docker" to understanding:
+
+- What an agent should be allowed to access.
+- How its execution environment is configured.
+- Why isolation matters when software performs actions autonomously.
+- How execution boundaries complement other security controls.
+
+
+---
+
+## From Agentic Workflows to Trusted Execution
+
+*Speaker: Augustine Correa*
+
+Building on Monali's discussion of isolated execution, I explored a related question:
+
+**How do we define and constrain the work delegated to agents within repository automation?**
+
+GitHub Agentic Workflows provides an approach to expressing intent through Markdown-defined workflows, repository permissions, and reviewable outputs.
+
+Docker Sandboxes addresses the complementary problem of isolating agent execution.
+
+These are distinct technologies, with different execution and security models. Their value lies in understanding how controlled automation, execution isolation, and human review can reinforce one another.
+
+I briefly explored GitHub Agentic Workflows using our Hackerspace Mumbai `events` repository as a reference point.
+
+The discussion covered:
+
+- Expressing automation intent in Markdown.
+- Defining the scope of an agent's work.
+- Restricting permissions and execution capabilities.
+- Reviewing generated changes before accepting them.
+- Choosing when agentic automation is appropriate.
+
+<BlogImage
+  src={AugustineAwsSandbox}
+  alt="Augustine presenting 'From Agents to Trusted Execution'"
+  expandable
+  caption="Augustine Correa presenting 'From Agentic Workflows to Trusted Execution' at #Nov26MTP."
+/>
+
+### Agents = Brahmastra. Docker Sandbox = Lakshman Rekha.
+One analogy I used during my presentation was:
+
+> **Agents = Brahmastra 🏹 Docker Sandbox = Lakshman Rekha 🛡️**
+
+
+The Brahmastra represents the extraordinary capabilities we're giving autonomous agents. The Lakshman Rekha represents the boundaries within which those capabilities should operate.
+
+The analogy isn't a security architecture by itself, of course. A sandbox is one layer of protection, not a replacement for restricted credentials, permissions, network controls, or human oversight.
+
+But it offers a useful mental model:
+
+**Powerful agents need clearly defined boundaries.**
+
+It was encouraging to see attendee **Swarup Patil** ([@patilswarup04](https://x.com/patilswarup04)) pick up the analogy on X and connect it to the practical workflow:
+
+<BlogImage src={SwarupPatilBrahmastraTweet} alt="Swarup Patil's X post referencing Brahmastra" expandable />
+
+Another attendee, **Aman Rane** ([@AmanRane96](https://x.com/AmanRane96)), highlighted the takeaway from my closing slide:
+
+<BlogImage src={AmanExecutionBoundary} alt="Aman Rane's X post showing Augustine Correa's closing slide on execution boundaries" expandable />
+
+These weren't simply memorable phrases. They reflected the engineering principle behind the session: as agents become more capable, execution boundaries, verification, and human accountability become increasingly important.
+
+Our exploration also surfaced a practical lesson:
+
+**Not every automation problem is a good fit for an autonomous coding agent.**
+
+That was particularly relevant to our `events` repository.
+
+Rather than forcing an agentic workflow into a problem better handled by deterministic automation, we used the repository as a basis for discussing the concepts that attendees would explore in the afternoon workshop.
+
+The goal wasn't to demonstrate autonomy for its own sake. It was to understand where autonomy adds value, where isolation helps, and where human review remains essential.
+
+---
+
+## .NET Conf 2026: What Shipped, What's Experimental, and What Matters
+
+*Speaker: Augustine Correa*
+
+<BlogImage src={Dotnet11WhyItMatters} alt="Augustine Correa presenting the 'Why .NET 11 Matters Right Now' slide covering .NET 8 and .NET 9 end of support, Native AOT CLI and warm MSBuild server, post-quantum cryptography and NuGet package-age guardrails, CoreCLR for .NET MAUI, and AI abstractions" wide expandable />
+
+With all the excitement around coding agents, it's easy to overlook the application platforms we build on every day.
+
+For my **.NET Conf 2026** recap, I focused on three practical questions:
+
+*What actually shipped? What's still experimental? And what should developers evaluate next?*
+
+### .NET 11 and the Upgrade Decision
+
+The headline was **.NET 11**, released on 10 November 2026 as a Standard Term Support (STS) release.
+
+Newer doesn't automatically mean better for every workload. With **.NET 10** continuing as the Long Term Support (LTS) alternative, teams need to weigh support lifecycles, dependencies, hosting environments, and upgrade costs before deciding when to move.
+
+On the language side, **C# 15** introduced features including union types and closed hierarchies, helping developers express valid application states more explicitly.
+
+### The Broader .NET Platform
+
+Across the platform, ASP.NET Core, Blazor, and .NET MAUI continued evolving for modern web and cross-device applications.
+
+**Aspire** remained particularly relevant for distributed systems. Its AppHost composition, service discovery, local dashboard, and OpenTelemetry integration help developers reason about an application as one connected system rather than a collection of unrelated services.
+
+### The .NET AI Ecosystem
+
+The .NET AI ecosystem is also becoming more structured.
+
+Several technologies address different parts of the problem:
+
+- **`Microsoft.Extensions.AI`** provides model-facing abstractions.
+- **MCP C# SDK** supports integration with tools exposed through the Model Context Protocol.
+- **Microsoft Agent Framework** addresses agent and workflow orchestration.
+
+Those layers serve distinct purposes.
+
+A model interface isn't an agent. A tool protocol isn't an authorization system. And an AI-generated output isn't automatically verified.
+
+We also discussed platform security developments, including post-quantum cryptography, dependency protections, and emerging identity capabilities.
+
+My central takeaway came down to three responsibilities:
+
+- **Build** with modern language and runtime capabilities.
+- **Operate** with observability, security, and reliability.
+- **Augment** with AI where it solves real problems under appropriate human oversight.
+
+---
+
+## Building Bethuya: .NET, GitHub Copilot, and the Reality of Agentic Development
+
+*Speaker: Augustine Correa*
+
+Conference announcements are exciting, but applying them to a real codebase is where engineering trade-offs show up.
+
+Before lunch, I walked through **Bethuya**, the open-source, AI-powered community operating system we're building at Hackerspace Mumbai.
+
+After more than 15 years of organizing developer communities, one operational challenge keeps recurring: our tools are fragmented.
+
+Registrations live in one platform, conversations in another, open-source contributions on GitHub, and speaking or volunteering records somewhere else.
+
+Each system tracks its own transactions, but none understands a member's full journey.
+
+### From Isolated Events to Community Journeys
+
+Bethuya is designed to move beyond isolated event transactions through a **Unified Participation Ledger**.
+
+The goal is to preserve evidence of participation:
+
+- Attending
+- Contributing
+- Volunteering
+- Mentoring
+- Speaking
+- Organizing
+
+Each contribution needs context, provenance, verification, and consent.
+
+Crucially, the design avoids opaque member scores. The system records what happened, and people interpret the context.
+
+### The .NET Architecture
+
+Our .NET stack maps naturally onto that domain model:
+
+- **Blazor** for rich web experiences across members, volunteers, and organizers.
+- **Blazor Hybrid and .NET MAUI** for focused mobile workflows where native device capabilities add value.
+- **Aspire** for application composition, service discovery, health checks, logs, and distributed tracing.
+- **Microsoft Foundry** for grounded AI capabilities operating within application-defined boundaries.
+
+These technologies play different roles in the architecture, and not every planned capability is necessarily implemented or production-ready.
+
+That distinction is important when discussing a platform still under active development.
+
+### AI Recommends. Humans Decide.
+
+In community operations, a generic chatbot isn't enough.
+
+An AI capability might summarize participation evidence, surface missing context, recommend opportunities, or draft outreach.
+
+But it should never silently mutate verified records, reject a member, or make consequential community decisions without authorization.
+
+The design principle is straightforward:
+
+> **Evidence is deterministic. Explanation is generative. The decision remains human.**
+
+### Community Curation: Making Inclusion Intentional
+
+One practical example I demonstrated was how Bethuya can support our attendee curation process.
+
+At Hackerspace Mumbai, we deliberately reserve seats across different demographics, educational institutions, employers, experience levels, and geographical locations. The objective isn't simply to fill a room, but to encourage participation from people who might otherwise be underrepresented at developer community events.
+
+Bethuya helps bring relevant participation information into the curation process, making it easier to understand the composition of a proposed attendee group and identify gaps in representation.
+
+Importantly, **AI can assist with curation, but the final decisions remain human.** Inclusion isn't something we want to reduce to an opaque algorithm or a single diversity score.
+
+This is where the platform's broader philosophy becomes practical: evidence informs decisions, while organizers remain accountable for them.
+
+### Changing the Economics of .NET 11 Evaluation
+
+Building directly on my .NET Conf 2026 recap, **Bethuya remains on .NET 10 (LTS)** for our main branch.
+
+Historically, that also meant waiting at least a full quarter after an STS announcement before even cutting an evaluation branch. We wanted early issues and security patches to settle because a serious compatibility investigation could consume substantial engineering time.
+
+Agentic AI has changed that equation.
+
+While we aren't rushing Bethuya onto .NET 11 in production, we can now begin a disciplined evaluation much earlier.
+
+Using a local Git worktree and a structured four-phase prompt package, consisting of `spec.md` and phased `.prompt.md` files, we had a Copilot agent create a local `eval/dotnet-11` branch from `main`. The process was thorough, involving repository analysis, compatibility reviews, workflow validation, and staged checkpoints, illustrating both the capabilities and the costs of large-scale agent-assisted evaluation.
+
+This wasn't a free experiment, either. The evaluation consumed approximately 10,500 agent credits, a reminder that reducing human investigation effort doesn't necessarily mean reducing AI execution costs. That's another trade-off we'll need to measure as these workflows mature.
+
+The evaluation covered:
+
+- Database engines and compatibility.
+- NuGet dependencies.
+- Three real application workflows.
+- .NET 11 and EF Core 11 compatibility.
+- A documented assessment in `docs/dotnet11/assessment.md`.
+
+Everything stayed strictly local.
+
+**No pushes. No pull requests. No remote workflow changes.**
+
+The agent's staged-diff code review also caught and corrected an overstatement concerning `JsonIgnore` field serialization.
+
+The process then stopped at an explicit **HARD STOP** for human shortlist approval.
+
+<BlogImage
+  src={BethuyaDotnet11AgentEvaluationPlan}
+  alt="Local .NET 11 evaluation session for Bethuya"
+  wide
+  expandable
+  caption="Local, spec-driven .NET 11 evaluation for Bethuya, with compatibility assessment, staged review, and an explicit human approval gate."
+/>
+
+The distinction is important. This was an evaluation, not a production migration.
+
+We still wait for stability before shipping an STS upgrade.
+
+**But we no longer have to wait a quarter just to learn what an upgrade might cost us.**
+
+### Development Workflow vs. Runtime Architecture
+
+This experience also reinforces a distinction worth keeping clear.
+
+We used **GitHub Copilot capabilities**, including Copilot Projects, Copilot Fusion, and local agentic evaluations, to develop and maintain Bethuya and its connected repositories.
+
+Meanwhile, **.NET and Microsoft Foundry** form part of Bethuya's runtime application architecture.
+
+Keeping those two layers separate prevents architectural confusion.
+
+For a deeper look at the design decisions, including what is already implemented versus still under evaluation, read the companion article:
+
+[Building Bethuya: Architecture and Lessons from .NET Conf 2026](/blog/bethuya-dotnet-conf-2026/)
+
+---
+
+## A Brief History of Code Review (And What's Next)
+
+*Speaker: Santosh Yadav*
+
+With AI coding agents accelerating implementation, generating code is no longer necessarily the biggest bottleneck in software development.
+
+**Reviewing it might be.**
+
+That was the central theme of **Santosh Yadav's** session, *A Brief History of Code Review (And What's Next)*.
+
+<BlogImage
+  src={CodeRabbitSantosh}
+  alt="Santosh Yadav presenting on code review"
+  expandable
+  caption="Santosh Yadav presenting 'A Brief History of Code Review (And What's Next)'."
+/>
+
+### From Fagan Inspections to Software Factories
+
+Santosh traced code review through several generations:
+
+- Michael Fagan's formal inspection methodology in the 1970s.
+- Mailing-list-based reviews in the 2000s.
+- Web-based pull requests on GitHub and GitLab.
+- Automated CI/CD checks.
+- AI-assisted code review and emerging agentic change management.
+
+The challenge is that we've dramatically scaled our ability to generate code without necessarily scaling our capacity to understand and validate it at the same rate.
+
+Santosh introduced the concept of **software factories**, where multiple AI agents continuously turn issues into pull requests. That sounds productive until human maintainers have to review everything.
+
+The resulting bottleneck shifts from writing code to understanding, validating, and integrating changes.
+
+Industry observations and maintainer experience suggest AI-generated pull requests can introduce additional review complexity, security concerns, and maintainability challenges.
+
+The point isn't that AI-generated code is inherently bad. It's that higher pull-request volume doesn't automatically translate into better software, particularly for time-strapped open-source maintainers.
+
+### From Code Review to Agentic Change Management
+
+Instead of treating review as a single pre-merge checkpoint, Santosh framed the shift toward **agentic change management** across the full lifecycle of a change.
+
+That includes:
+
+1. **AI-assisted code review:** Identifying issues using repository context and engineering standards.
+2. **Verification:** Testing application behavior, potentially inside isolated environments.
+3. **Triage:** Prioritizing changes based on value, urgency, and risk.
+4. **Change understanding:** Explaining what a change actually does beyond displaying a raw diff.
+5. **Continuous security:** Monitoring quality and security as software evolves.
+
+This changes the conversation from simply reviewing lines of code to understanding and managing the consequences of a proposed change.
+
+### Attendee Feedback on Code Review
+
+**Muhammed Saad Zaveri** ([@Saad_Zaveri26](https://x.com/Saad_Zaveri26)) shared his experience on X, describing Santosh's session as one of the best code review sessions he'd attended recently. He also appreciated learning about CodeRabbit's origins and was looking forward to exploring it in his own projects.
+
+<BlogImage src={MohdCodeReview} alt="Muhammed Saad Zaveri's X post about code review session" expandable />
+
+That feedback captured the practical appeal of Santosh's session.
+
+It wasn't simply a history lesson. It connected the evolution of code review to tools developers could explore in their own workflows.
+
+It also tied the morning's conversations together.
+
+GitHub's multi-repository workflows showed how agents can take on larger engineering tasks. Docker Sandboxes established the importance of execution boundaries. And Santosh reminded us that all of that output still demands rigorous understanding, validation, and review.
+
+---
+
+## Who Wants Lunch? 🍱
+
+After a morning packed with GitHub Copilot, Docker Sandboxes, .NET, Bethuya, and code review, it was time for perhaps the most eagerly anticipated question of the day:
+
+**"Who wants lunch?"**
+
+<BlogImage
+  src={LunchShowOfHands}
+  alt="Attendees showing hands for lunch"
+  expandable
+  caption="No AI agents, prompts, or approval workflows required. Just a show of hands! 😄"
+/>
+
+<BlogImage
+  src={LunchConsensus}
+  alt="Attendees reaching consensus for lunch"
+  expandable
+  caption="Looks like we had consensus across the room!"
+/>
+
+A chance to refuel, catch up with fellow developers, and continue the conversations before diving into our afternoon *From Issue to PR* workshop.
+
+---
+
+## From Issue to PR: Time to Get Our Hands Dirty!
+
+*Facilitator: Augustine Correa*
+
+After lunch, it was time to put the morning's ideas into practice.
+
+Our afternoon workshop and mini-hackathon, **From Issue to PR: .NET × GitHub Copilot × Docker Sandboxes**, connected the day's discussions into an end-to-end open-source contribution workflow.
+
+The workshop was structured around a practical sequence:
+
+1. Select a GitHub issue from a real open-source project.
+2. Set up an isolated Docker Sandbox environment.
+3. Use GitHub Copilot to understand the codebase and investigate the issue.
+4. Implement changes with AI assistance.
+5. Run tests and inspect the generated diff.
+6. Use CodeRabbit for AI-assisted code review.
+7. Prepare a clean, reviewable pull request for maintainers.
+
+The objective wasn't simply to generate code faster. It was to understand how issue discovery, implementation, isolation, testing, review, and maintainer judgment fit together.
+
+And because we were working with real open-source projects rather than disposable examples, the discussion naturally included practical concerns around repository context, contribution quality, and reviewability.
+
+### Learning Together, One Issue at a Time
+
+The room shifted from presentations to laptops, debugging, and conversations around actual code.
+
+Some attendees worked independently, while others compared approaches or gathered around a screen to investigate a problem.
+
+<BlogImage
+  src={WorkshopHandsOnCoding}
+  alt="Attendees engaged in hands-on coding during the workshop"
+  expandable
+  caption="Heads down, laptops open. The afternoon workshop gets underway."
+/>
+
+<BlogImage
+  src={WorkshopCollaborativeTroubleshooting}
+  alt="Attendees collaborating to troubleshoot issues during the workshop"
+  expandable
+  caption="Working through challenges together during the From Issue to PR workshop."
+/>
+
+And that's one of the things I love about hands-on community events.
+
+**The learning doesn't stop when someone gets stuck. Often, that's when the most interesting conversations begin.**
+
+<BlogImage
+  src={WorkshopPeerLearning}
+  alt="Attendees engaged in peer learning during the workshop"
+  expandable
+  caption="One of the candid moments from an afternoon of learning and collaboration."
+/>
+
+### What Raj Built and Took Away
+
+Not every workshop takeaway needs a lengthy explanation. Sometimes, a few lines capture the experience perfectly.
+
+**Raj Walke** ([@3AMasync](https://x.com/3AMasync)) shared this after #Nov26MTP, reporting that he built a Next.js application during the workshop and bringing the discussion about isolated agent execution into a practical development exercise:
+
+<BlogImage src={RajWalkeXPost} alt="Raj Walke's X post sharing the Next.js app he built inside a Docker Sandbox at #Nov26MTP" expandable />
+
+The post captures an important distinction: giving an AI coding agent room to work doesn't have to mean giving it unrestricted access to your development machine.
+
+And that was precisely one of the ideas we wanted attendees to explore.
+
+Not merely generating code faster, but understanding the boundaries within which it executes.
+
+### Mini-Hackathon: And the Winner Is... 🏆
+
+Nobody managed to complete the hackathon challenge, but that didn't stop the room from finding a winner!
+
+Meet **Rishi Chaurasia** ([@rishitwts_](https://x.com/rishitwts_)), our *Adla Badli* attendee. 😄 (If you were there, you know!)
+
+Rishi kept at it, debugging, experimenting, and refusing to give up. His live updates on X captured just a small glimpse of that determination.
+
+By the end, **the whole room was rooting for him**, and when it came to a vote, the choice was clear.
+
+A well-deserved Docker T-shirt for Rishi! 🐳
+
+<BlogImage
+  src={RishiHackathonWinner}
+  alt="Rishi receiving his Docker T-shirt at the hackathon"
+  expandable
+  caption="Rishi receiving his Docker T-shirt at #Nov26MTP."
+/>
+
+Hopefully, by our next meetup, we'll have T-shirts sporting Docker's new branding to give away! 😄
+
+Sometimes, it's not about finishing the challenge. It's about the spirit you bring to it.
+
+---
+
+## The Best Part of #mumtechup? The People.
+
+Technology brings developers into the room, but the community makes a Saturday memorable.
+
+Mumbai's developer crowd always brings a great mix: students exploring new tools, engineers operating production systems, and open-source contributors.
+
+And some of the best conversations happen over coffee, when someone challenges an idea from a talk or shares how they're approaching a similar problem.
+
+### What Attendees Took Away
+
+The attendee feedback captured that energy.
+
+One attendee kept their feedback short and sweet:
+
+> It was great 👍💯
+
+Another wrote:
+
+> Best event, learned and enjoyed a lot
+
+A third attendee shared a more detailed reflection:
+
+> This was one of the most useful meetups I've attended, because the talks led straight into real work. The talks were practical demos, not keynote replays. The 'Issue to PR' workshop on Bethuya was the highlight. Going from a failing test to an agent patch to a reviewed PR on a real open-source repo taught me more than a toy demo would have.
+
+#### When Chatur Made an Unexpected Appearance 😄
+One of the lighter moments of the day came when I asked the audience a question and received a wonderfully formal, textbook-style answer.
+
+It reminded me of a scene from [3 Idiots](https://en.wikipedia.org/wiki/3_Idiots), the popular Hindi film featuring Chatur, a character whose memorized answers famously miss the deeper meaning.
+
+I wasn't looking for a textbook definition. I wanted to understand how people were thinking about the problem.
+
+That led to an impromptu Chatur reference, which became one of those little moments attendees remembered.
+
+One participant later mentioned it in anonymous post-event feedback:
+
+> Best meetup experience ever! Upgraded from my old 'cross-platform' Chatur-wala answer to finally understanding ki agent workflows mein Docker Sandboxes regular images se better kyun hain.
+
+Behind the humor was something we kept returning to throughout #Nov26MTP:
+
+> Understanding matters more than memorizing definitions.
+
+### What Makes #mumtechup Special
+
+Aman and Swarup carried the discussion about agent autonomy and execution boundaries onto X, while Raj's X post highlighted the relief of running an agent inside a Docker Sandbox while building a Next.js app during the workshop.
+
+And then there was Rishi, whose determination turned the final stretch of the hackathon into a moment the whole room could share.
+
+What I particularly enjoyed was seeing attendees take different things away from the same day.
+
+Some remembered a technical architecture, others remembered an analogy, and some were already thinking about applying the tools to their own projects.
+
+Looking at our group photograph, I'm reminded that behind every new tool, pull request, and workshop exercise are people who chose to spend their Saturday learning together.
+
+That's why we organize #mumtechup.
+
+**People rarely remember every slide, but they remember what clicked, what they built, and what they'll do differently on Monday.**
+
+### Great Questions Deserve Great Swag! 🎁
+
+We also had a little something special for attendees who asked some of the best questions throughout the day: **limited-edition GitHub stickers!**
+
+From technical deep dives to lively discussions, there was no shortage of curiosity in the room. And good questions deserved a little recognition!
+
+<BlogImage
+  src={GithubStickerQuestionRecognition1}
+  alt="Monali Nayak handing out limited-edition GitHub stickers during her session"
+  expandable
+  caption="Monali Nayak handing out limited-edition GitHub stickers during her session."
+/>
+
+<BlogImage
+  src={GithubStickerQuestionRecognition2}
+  alt="Another moment recognizing thoughtful questions from attendees"
+  expandable
+  caption="Another moment recognizing thoughtful questions from attendees."
+/>
+
+Sometimes, the best part of a session isn't just what the speaker shares, but what the audience asks.
+
+### Making Room for Everyone 💜
+
+One of the most encouraging things about #Nov26MTP was seeing so many new faces.
+
+**Nearly 70% of attendees were first-timers**, representing a wide mix of companies, educational institutions, and geographical locations.
+
+For a community that's been organizing meetups for over 15 years, that's particularly rewarding.
+
+It's also a practical reflection of the thoughtful attendee curation I demonstrated earlier with Bethuya.
+
+And we had some **limited-edition GitHub collectibles for the women in the house!** 💜
+
+<BlogImage
+  src={CommunityParticipationRecognition1}
+  alt="Sharing a limited-edition GitHub collectible at #Nov26MTP"
+  expandable
+  caption="Sharing a limited-edition GitHub collectible at #Nov26MTP."
+/>
+
+<BlogImage
+  src={CommunityParticipationRecognition2}
+  alt="Another moment celebrating participation at #Nov26MTP"
+  expandable
+  caption="Another moment celebrating participation at #Nov26MTP."
+/>
+
+**For us, growing a community isn't just about filling seats. It's about making room for new people, new perspectives, and new connections.**
+
+---
+
+## A Big Thank You!
+
+Events like #Nov26MTP happen because people generously contribute their time, knowledge, and energy.
+
+**Speakers**
+
+A heartfelt thank you to **Monali Nayak** and **Santosh Yadav** for sharing their expertise with the community.
+
+**Community and Event Sponsors**
+
+Thank you to **Docker** and **CodeRabbit** for supporting #Nov26MTP, and to **GitHub** for the ecosystem and tooling that anchored the day.
+
+**Venue and Hospitality**
+
+A special thank you to the **Microsoft Mumbai Facilities team**.
+
+The coordination and hospitality behind the scenes drew wonderful feedback from speakers and attendees alike.
+
+**Volunteers and Attendees**
+
+Thank you to everyone who helped with registrations, coordination, and promotion, and to every developer who spent their Saturday learning, building, and asking sharp questions with us.
+
+### The Man Behind the Camera 📸🎥
+
+A special shout-out to **Lokesh Prem Budhrani** ([@thexplorerbug](https://x.com/thexplorerbug)), the man literally behind the camera throughout #Nov26MTP!
+
+From the speaker sessions and workshop activities to those candid community moments, Lokesh captured the day in photographs and recorded the presentations so we could revisit and share the experience beyond the room.
+
+Many of the photographs in this recap are thanks to his efforts. It's easy to overlook the person behind the lens, but documenting a full-day meetup takes time and dedication.
+
+**Thank you, Lokesh, for making sure these moments weren't lost once the day was over!** 🙌
+
+<BlogImage src={LokeshBehindTheCamera} alt="Lokesh Prem Budhrani behind the camera at #Nov26MTP" expandable />
+
+---
+
+## Beyond the Announcements: Five Themes #Nov26MTP Reinforced
+
+Looking back at the day, five themes stood out.
+
+### 1. AI-Assisted Development Is a Workflow, Not a Single Feature
+
+Real productivity comes from coordinating planning, implementation, testing, review, and repository automation.
+
+Our three-repository Copilot Projects experience and local .NET 11 evaluation demonstrated how those activities increasingly connect.
+
+### 2. Autonomy and Trust Must Evolve Together
+
+As agents gain capability, explicit permissions, isolated execution environments, and human approval gates become increasingly important.
+
+Autonomy without boundaries isn't a sustainable engineering strategy.
+
+### 3. Verification Matters as Much as Generation
+
+Compiling code and passing tests aren't the whole story.
+
+As Santosh highlighted, review capacity, change understanding, and maintainer judgment remain essential.
+
+### 4. Real Projects Beat Toy Demos
+
+Working with live repositories, CI pipelines, compatibility issues, and actual contribution workflows exposes constraints that simplified demonstrations often hide.
+
+That's where engineering decisions become interesting.
+
+### 5. Community Learning Works Best When We Connect the Dots
+
+GitHub Universe, Docker, and .NET Conf might appear to represent different parts of the developer ecosystem.
+
+Bringing them into one room helped demonstrate how those technologies reinforce one another in practice.
+
+---
+
+<BlogConclusion>
+
+## Until Next Year! 🎉
+
+And with that, we wrap up our final #mumtechup of 2026!
+
+It's been another wonderful year of learning, building, and connecting with developers across communities.
+
+To everyone who joined us, spoke, volunteered, contributed, or helped make these meetups possible, **thank you for being part of the journey.**
+
+We're already looking forward to 2027, with **Bethuya and Community Passports** among the things we're working towards.
+
+The idea is to help community members carry a meaningful, verifiable record of their participation and contributions across events and communities.
+
+And there's plenty more to come!
+
+📬 **The best way to stay in the loop? Subscribe to the [Hackerspace Mumbai newsletter](/#newsletter)!**
+
+We'll continue sharing speaker slides, demo repositories, and session recordings through our event pages as they become available, along with announcements about upcoming meetups, workshops, and other community initiatives.
+
+You can also follow Hackerspace Mumbai on **[LinkedIn](https://www.linkedin.com/company/hackerspace-mumbai/), [X (Twitter)](https://x.com/hackmum), and [YouTube](https://www.youtube.com/@hackerspacemumbai)** for community updates, technical content, and session recordings.
+
+Until then, have a wonderful holiday season and a **Happy New Year!** 🎊
+
+**See you in 2027, hopefully with your Bethuya Community Passport ready!** 🚀
+
+**Augustine Correa**  
+*Hackerspace Mumbai | GitHub Star | 9× Microsoft MVP | Docker Community Leader*
+
+</BlogConclusion>
+
+

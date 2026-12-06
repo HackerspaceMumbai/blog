@@ -1,0 +1,217 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import CTAButton from './CTAButton.astro';
+import {
+  DEFAULT_HIGHLIGHT_WINDOW_DAYS,
+  getBlogPostHighlightExpiryMs,
+  getBlogPostSlug,
+} from '../utils/highlightedBlogPost.js';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  badgeText?: string;
+  ctaLabel?: string;
+  sectionId?: string;
+  recencyDays?: number;
+}
+
+const {
+  post,
+  badgeText = 'JUST PUBLISHED',
+  ctaLabel,
+  sectionId = 'featured-post',
+  recencyDays = DEFAULT_HIGHLIGHT_WINDOW_DAYS,
+} = Astro.props;
+
+const slug = getBlogPostSlug(post);
+const postUrl = `/blog/${slug}/`;
+const coverImage = post.data.cover;
+const publishedDate = post.data.date ? new Date(post.data.date) : null;
+const formattedDate =
+  publishedDate && !Number.isNaN(publishedDate.getTime())
+    ? new Intl.DateTimeFormat('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(publishedDate)
+    : null;
+
+const isRecap =
+  slug.toLowerCase().includes('recap') ||
+  post.data.title.toLowerCase().includes('recap');
+const resolvedCtaLabel = ctaLabel ?? (isRecap ? 'Read the recap' : 'Read post');
+const expiresAtMs = getBlogPostHighlightExpiryMs(post, recencyDays);
+---
+
+<section
+  id={sectionId}
+  class="featured-post-spotlight home-gutter py-2 md:py-3"
+  aria-labelledby="featured-blog-post-heading"
+  data-featured-post-spotlight
+  data-highlight-expires-at={expiresAtMs !== null ? String(expiresAtMs) : undefined}
+>
+  <article class="featured-post home-column">
+    {coverImage && (
+      <Image
+        src={coverImage}
+        alt={`Cover image for ${post.data.title}`}
+        widths={[400, 640, 800]}
+        sizes="(min-width: 900px) 460px, calc(100vw - 2.5rem)"
+        class="featured-post-img"
+        loading="eager"
+        decoding="async"
+        format="webp"
+        quality={80}
+      />
+    )}
+
+    <div class="featured-post-content">
+      <div class="featured-post-meta-row">
+        <span class="featured-post-badge">
+          <span class="featured-post-badge-dot" aria-hidden="true"></span>
+          {badgeText}
+        </span>
+
+        {formattedDate && publishedDate && (
+          <time class="featured-post-date" datetime={publishedDate.toISOString()}>
+            {formattedDate}
+          </time>
+        )}
+      </div>
+
+      <h2 id="featured-blog-post-heading" class="featured-post-title">
+        {post.data.title}
+      </h2>
+
+      <p class="featured-post-description">
+        {post.data.description}
+      </p>
+
+      <div class="featured-post-actions">
+        <CTAButton href={postUrl} variant="primary">
+          {resolvedCtaLabel}<span class="sr-only">: {post.data.title}</span><span aria-hidden="true"> →</span>
+        </CTAButton>
+      </div>
+    </div>
+  </article>
+</section>
+
+{expiresAtMs !== null && <script is:inline src="/scripts/featured-post-expiry.js" defer></script>}
+
+<style>
+  .featured-post-spotlight {
+    container-type: inline-size;
+  }
+
+  .featured-post {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background-color: #08060e;
+    border: 1px solid color-mix(in oklab, var(--color-primary) 28%, rgba(255, 255, 255, 0.1));
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  }
+
+  .featured-post-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    margin: 0;
+  }
+
+  .featured-post-content {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.85rem;
+    padding: 1.35rem 1.25rem 1.5rem;
+  }
+
+  .featured-post-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 0.9rem;
+  }
+
+  .featured-post-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--color-primary) 14%, transparent);
+    border: 1px solid color-mix(in oklab, var(--color-primary) 38%, transparent);
+    color: var(--color-primary);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+
+  .featured-post-badge-dot {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 9999px;
+    background-color: var(--color-primary);
+    flex-shrink: 0;
+  }
+
+  .featured-post-date {
+    color: rgb(255 255 255 / 0.72);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .featured-post-title {
+    margin: 0;
+    color: #ffffff;
+    font-size: clamp(1.375rem, 1rem + 1.5vw, 2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    overflow-wrap: break-word;
+  }
+
+  .featured-post-description {
+    margin: 0;
+    color: rgb(255 255 255 / 0.84);
+    font-size: 0.98rem;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .featured-post-actions {
+    margin-top: 0.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  @container (min-width: 760px) {
+    .featured-post:has(> img) {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+      align-items: stretch;
+    }
+
+    .featured-post:has(> img) > .featured-post-img {
+      height: 100%;
+      aspect-ratio: 16 / 10;
+    }
+
+    .featured-post-content {
+      padding: 2rem 2.25rem;
+    }
+  }
+</style>

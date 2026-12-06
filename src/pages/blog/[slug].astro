@@ -32,8 +32,9 @@ if (!post.data.date) {
   throw new Error(`Post is missing a publication date: ${slug}`);
 }
 
-// Render the post content
-const { Content } = await render(post);
+// Render the post content and heading outline
+const { Content, headings } = await render(post);
+const tocHeadings = headings.filter((h) => h.depth === 2);
 
 // --- Reading time estimate ---
 function calculateReadingTime(text: string) {
@@ -58,6 +59,10 @@ try {
 // The cover image is now handled by Astro's image() helper
 // post.data.cover is already an ImageMetadata object when present
 const coverImage = post.data.cover;
+const coverWidth = coverImage ? Math.min(1200, coverImage.width) : 1200;
+const coverHeight = coverImage
+  ? Math.round(coverWidth * (coverImage.height / coverImage.width))
+  : 672;
 const publishedTime = post.data.date.toISOString();
 ---
 
@@ -240,6 +245,38 @@ const publishedTime = post.data.date.toISOString();
     border-radius: 6px;
     margin: 1.5rem 0;
   }
+
+  .blog-toc {
+    margin: 0 0 2rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-base-300);
+    border-radius: 0.75rem;
+    background: var(--color-base-200);
+  }
+
+  .blog-toc__summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-base-content);
+    list-style-position: inside;
+  }
+
+  .blog-toc__list {
+    margin: 0.75rem 0 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .blog-toc__list a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+
+  .blog-toc__list a:hover {
+    text-decoration: underline;
+  }
   
   @media (max-width: 768px) {
     .blog-title {
@@ -289,13 +326,28 @@ const publishedTime = post.data.date.toISOString();
               fetchpriority="high"
               widths={[400, 800, 1200, 1600]}
               sizes="(min-width: 800px) 736px, calc(100vw - 64px)"
-              width={1200}
-              height={672}
+              width={coverWidth}
+              height={coverHeight}
               format="webp"
               quality={80}
             />
           )}
         </header>
+
+        {tocHeadings.length >= 3 && (
+          <details class="blog-toc">
+            <summary class="blog-toc__summary">In this article ({tocHeadings.length} sections)</summary>
+            <nav aria-label="Table of contents">
+              <ol class="blog-toc__list">
+                {tocHeadings.map((heading) => (
+                  <li>
+                    <a href={`#${heading.slug}`}>{heading.text}</a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </details>
+        )}
         
         <article class="prose prose-lg blog-content mx-auto text-foreground">
           <Content />

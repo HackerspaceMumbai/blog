@@ -15,6 +15,9 @@ const posts = defineCollection({
     ogImage: z.string().optional(),
     tags: z.array(z.string()).optional(),
     categories: z.array(z.string()).optional(),
+    draft: z.boolean().optional().default(false),
+    featured: z.boolean().optional().default(false),
+    highlightUntil: z.coerce.date().optional(),
   }),
 });
 

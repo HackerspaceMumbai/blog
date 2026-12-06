@@ -1,25 +1,37 @@
 ---
 import { getEntry } from 'astro:content';
 import FeaturedEventBanner from './FeaturedEventBanner.astro';
+import { ACTIVE_ANNOUNCEMENT } from '../data/upcomingAnnouncement.js';
 
 interface Props {
   sectionId?: string;
 }
 
 const { sectionId } = Astro.props;
-const slug = 'github-universe-2026-recap-mumbai';
-const announcement = await getEntry('posts', slug);
-if (!announcement) throw new Error(`Missing upcoming event announcement: ${slug}`);
+
+const announcement = ACTIVE_ANNOUNCEMENT
+  ? await getEntry('posts', ACTIVE_ANNOUNCEMENT.slug)
+  : undefined;
+
+if (ACTIVE_ANNOUNCEMENT && !announcement) {
+  throw new Error(`Missing upcoming event announcement: ${ACTIVE_ANNOUNCEMENT.slug}`);
+}
+
+const resolvedSlug = announcement
+  ? (announcement.data.slug?.trim() || announcement.id.replace(/\/index$/, ''))
+  : '';
 ---
 
-<FeaturedEventBanner
-  sectionId={sectionId}
-  title={announcement.data.title}
-  date="Saturday, 28 November 2026"
-  location="Microsoft Mumbai"
-  description={announcement.data.description}
-  kicker="Upcoming event · #Nov26MTP"
-  image={announcement.data.cover}
-  rsvpLink="https://luma.com/7vc4d9xb"
-  announcementLink={`/blog/${announcement.slug}/`}
-/>
+{ACTIVE_ANNOUNCEMENT && announcement && (
+  <FeaturedEventBanner
+    sectionId={sectionId}
+    title={announcement.data.title}
+    date={ACTIVE_ANNOUNCEMENT.date}
+    location={ACTIVE_ANNOUNCEMENT.location}
+    description={announcement.data.description}
+    kicker={ACTIVE_ANNOUNCEMENT.kicker}
+    image={announcement.data.cover}
+    rsvpLink={ACTIVE_ANNOUNCEMENT.rsvpLink}
+    announcementLink={`/blog/${resolvedSlug}/`}
+  />
+)}
