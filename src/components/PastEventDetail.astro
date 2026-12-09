@@ -89,7 +89,15 @@ const mediaLinks = getExternalMediaLinks(archiveLinks).filter(
 
 const showRecap = Boolean(recapPostSlug && recapExcerpt?.trim());
 const recapHref = showRecap ? `/blog/${recapPostSlug}/` : undefined;
-const galleryHref = slug ? `/past-events/${slug}/gallery/` : undefined;
+const localPhotos = import.meta.glob(
+  "/src/assets/images/events/*/photos/*.{[jJ][pP][gG],[jJ][pP][eE][gG],[pP][nN][gG],[gG][iI][fF],[wW][eE][bB][pP],[aA][vV][iI][fF]}"
+);
+const hasLocalPhotos = Object.keys(localPhotos).some((path) =>
+  path.includes(`/events/${slug}/photos/`)
+);
+const galleryHref = slug && (hasLocalPhotos || getExternalMediaLinks(archiveLinks).length > 0)
+  ? `/past-events/${slug}/gallery/`
+  : undefined;
 const hasHighlights = highlights.length > 0;
 const hasMedia = Boolean(galleryHref || videosUrl || mediaLinks.length > 0);
 ---
