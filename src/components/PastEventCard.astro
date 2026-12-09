@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import SpeakerResourceCard from './SpeakerResourceCard.astro';
 import { getArchiveLinks, groupResourcesBySession, isEventLevelResource, isSafeArchiveUrl, resolveSpeakerResourceUrls, type ArchiveSpeakerResource, type PastEventArchiveLinks } from '../utils/pastEventArchive.ts';
 import { getEventSlug } from '../utils/resourceUrl.ts';
+import { getPastEventGalleryHref } from '../utils/pastEventGallery.ts';
 import type { ImageMetadata } from 'astro';
 
 export type SpeakerResource = ArchiveSpeakerResource;
@@ -63,6 +64,7 @@ const creditOnlySessions = sessions.filter((session) => session.resources.length
 const canonicalArchiveUrl = isSafeArchiveUrl(archiveLinks?.archiveUrl)
   ? archiveLinks.archiveUrl
   : undefined;
+const galleryHref = getPastEventGalleryHref(slug, archiveLinks);
 ---
 
 <article 
@@ -117,11 +119,11 @@ const canonicalArchiveUrl = isSafeArchiveUrl(archiveLinks?.archiveUrl)
     </p>
 
     <!-- Event actions -->
-    {(slug || canonicalArchiveLinks.length > 0) && (
+    {(galleryHref || canonicalArchiveUrl) && (
       <div class="mb-6 flex flex-wrap gap-3">
-        {slug && (
+        {galleryHref && (
         <a
-          href={`/past-events/${slug}/gallery/`}
+          href={galleryHref}
           class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary text-primary hover:bg-primary hover:text-primary-content transition-colors duration-300"
           aria-label="View photos from this event"
         >

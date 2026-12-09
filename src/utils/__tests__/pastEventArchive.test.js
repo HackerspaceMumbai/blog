@@ -27,6 +27,7 @@ import {
   resolveSpeakerResourceUrls,
   getResourceChipLabel,
 } from '../pastEventArchive';
+import { getPastEventGalleryHref } from '../pastEventGallery';
 
 const archiveUrl =
   'https://github.com/HackerspaceMumbai/events/tree/main/events/2026/2026-09-05-github-copilot-dev-days-mumbai';
@@ -86,6 +87,18 @@ describe('pastEventArchive', () => {
       { label: 'Open Media Archive', href: `${archiveUrl}/media` },
       { label: 'Open Event Archive', href: archiveUrl },
     ]);
+  });
+
+  it('shows gallery links only when the event has local photos or a safe media archive', () => {
+    expect(getPastEventGalleryHref('november-2026-github-universe-recap-mumbai')).toBeUndefined();
+    expect(getPastEventGalleryHref('april-2026-github-copilot-dev-days')).toBe(
+      '/past-events/april-2026-github-copilot-dev-days/gallery/'
+    );
+    expect(getPastEventGalleryHref('archive-event', { archiveUrl })).toBe(
+      '/past-events/archive-event/gallery/'
+    );
+    expect(getPastEventGalleryHref('archive-event', { archiveUrl: 'https://example.com/events' })).toBeUndefined();
+    expect(getPastEventGalleryHref(undefined, { archiveUrl })).toBeUndefined();
   });
 
   it('converts a canonical GitHub tree URL to a contents API URL', () => {

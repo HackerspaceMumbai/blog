@@ -1,7 +1,7 @@
 ---
 import {
   getResourceChipLabel,
-  type ArchiveSpeakerResourceType,
+  type ArchiveSpeakerResource,
   type SessionResourceGroup,
 } from '../utils/pastEventArchive';
 import {
@@ -26,6 +26,13 @@ const showPremiereChip = isPremiereSession(
 const premiereBounds = showPremiereChip ? getPremiereTimeBounds(premiere) : null;
 const premiereState = resolvePremiereState(premiere);
 const premiereChipLabel = getPremiereWatchLabel(premiereState);
+
+const resourceLabel = (resource: ArchiveSpeakerResource) => {
+  const title = resource.resourceTitle.trim();
+  return !title || title === session.title || title.startsWith(`${session.title} — `)
+    ? getResourceChipLabel(resource.resourceType)
+    : title;
+};
 
 const chipClass =
   'inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg border border-primary/40 text-primary hover:bg-primary hover:text-primary-content transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-base-100';
@@ -69,9 +76,9 @@ const premiereChipClass =
             target="_blank"
             rel="noopener noreferrer"
             class={chipClass}
-            aria-label={`Open ${getResourceChipLabel(resource.resourceType as ArchiveSpeakerResourceType)} for ${session.title} (opens in new window)`}
+            aria-label={`Open ${resourceLabel(resource)} for ${session.title} (opens in new window)`}
           >
-            {getResourceChipLabel(resource.resourceType as ArchiveSpeakerResourceType)}
+            {resourceLabel(resource)}
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
