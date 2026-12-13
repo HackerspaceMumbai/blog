@@ -113,12 +113,12 @@ export function getYouTubeVideoId(url?: string): string | null {
     return null;
   }
 
-  const host = parsed.hostname.replace(/^www\./, '');
+  const host = parsed.hostname.toLowerCase().replace(/^(?:www|m|music)\./, '');
   let candidate: string | null = null;
 
   if (host === 'youtu.be') {
     candidate = parsed.pathname.slice(1);
-  } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+  } else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
     if (parsed.pathname === '/watch') {
       candidate = parsed.searchParams.get('v');
     } else {

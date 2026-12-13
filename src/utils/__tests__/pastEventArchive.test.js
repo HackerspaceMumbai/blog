@@ -610,6 +610,54 @@ additionalSessions:
     expect(speakerResourcesFromFrontmatter({ name: 'No Title' })).toEqual([]);
   });
 
+  it('keeps Monali’s slides and starter pack on her solo #Nov26MTP card with or without the archive', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const { resolve } = await import('node:path');
+    const { parse } = await import('yaml');
+    const markdown = await readFile(
+      resolve(process.cwd(), 'src/content/pastEvents/november-2026-github-universe-recap-mumbai/index.md'),
+      'utf8'
+    );
+    const { speakerResources: local, archiveLinks } = parse(markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/)[1]);
+    const solo = 'Safe Agent Sandbox: Securing Autonomous AI Code Execution with Docker';
+    const workshop = 'From Issue to PR: .NET × GitHub Copilot × Docker Sandboxes Workshop and Mini-Hackathon';
+    const slidesUrl = 'https://raw.githubusercontent.com/HackerspaceMumbai/events/main/events/2026/2026-11-28-github-universe-2026-recap-mumbai/speakers/monali45/assets/safe-agent-sandbox.pdf';
+    const monali = `---
+name: Monali Nayak
+github: monali45
+sessionTitle: "${solo}"
+slides: ${slidesUrl}
+additionalSessions:
+  - sessionTitle: "${workshop}"
+    coSpeakers: [indcoder]
+---
+`;
+    const cards = async (fetchImpl) => {
+      clearArchiveEnrichmentCache();
+      const { speakerResources } = await enrichPastEventFromArchive(
+        { speakersUrl: archiveLinks.speakersUrl },
+        { title: 't', date: '2026-11-28', location: 'l', description: 'd', speakerResources: local },
+        fetchImpl
+      );
+      return Object.fromEntries(groupResourcesBySession(
+        resolveSpeakerResourceUrls(speakerResources, 'november-2026-github-universe-recap-mumbai')
+      ).map((group) => [group.title, group.resources.map((resource) => [resource.resourceType, resource.resourceUrl])]));
+    };
+    const expected = [
+      ['slides', slidesUrl],
+      ['documentation', expect.stringContaining('docker-sandboxes-starter-pack.md')],
+    ];
+
+    const offline = await cards(async () => ({ ok: false, status: 403 }));
+    expect(offline[solo]).toEqual(expected);
+
+    const online = await cards(async (url) => String(url).includes('/contents/')
+      ? { ok: true, json: async () => [{ name: 'monali45', type: 'dir' }] }
+      : { ok: true, text: async () => monali });
+    expect(online[solo]).toEqual(expected);
+    expect(online[workshop]).toEqual([]);
+  });
+
   it('resolves renderable URLs while keeping credit rows and dropping unsafe links', () => {
     const credit = {
       speakerName: 'Alice', sessionTitle: 'Talk', resourceTitle: 'Talk',
