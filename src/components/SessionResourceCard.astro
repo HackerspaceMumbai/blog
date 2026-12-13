@@ -7,6 +7,7 @@ import {
 import {
   getPremiereTimeBounds,
   getPremiereWatchLabel,
+  getYouTubeVideoId,
   isPremiereSession,
   resolvePremiereState,
   type FeaturedSessionPremiere,
@@ -26,6 +27,16 @@ const showPremiereChip = isPremiereSession(
 const premiereBounds = showPremiereChip ? getPremiereTimeBounds(premiere) : null;
 const premiereState = resolvePremiereState(premiere);
 const premiereChipLabel = getPremiereWatchLabel(premiereState);
+
+// While the timed chip is shown, hide the archived link to the same video
+// (case-sensitive ID, any watch/short/live URL form) so it is not listed twice.
+const premiereVideoId = premiereBounds ? getYouTubeVideoId(premiere?.watchUrl) : null;
+const resources = premiereVideoId
+  ? session.resources.filter((resource) =>
+      !((resource.resourceType === 'recording' || resource.resourceType === 'video') &&
+        getYouTubeVideoId(resource.resourceUrl) === premiereVideoId)
+    )
+  : session.resources;
 
 const resourceLabel = (resource: ArchiveSpeakerResource) => {
   const title = resource.resourceTitle.trim();
@@ -66,11 +77,11 @@ const premiereChipClass =
     </p>
   )}
 
-  {(session.resources.length > 0 || (showPremiereChip && premiere && premiereBounds)) && (
+  {(resources.length > 0 || (showPremiereChip && premiere && premiereBounds)) && (
     <div>
       <p class="text-sm font-semibold text-base-content/80 mb-2">Resources</p>
       <div class="flex flex-wrap gap-2">
-        {session.resources.map((resource) => (
+        {resources.map((resource) => (
           <a
             href={resource.resourceUrl}
             target="_blank"

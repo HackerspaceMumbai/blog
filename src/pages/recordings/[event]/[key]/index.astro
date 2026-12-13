@@ -1,0 +1,169 @@
+---
+import Layout from "../../../../components/Layout.astro";
+import FeaturedPremiereSection from "../../../../components/FeaturedPremiereSection.astro";
+import { getCollection } from "astro:content";
+import socialPreviewImage from "../../../../assets/images/hackerspace_mumbai_social.png";
+import { FEATURED_SESSION_PREMIERE } from "../../../../data/featuredSessionPremiere";
+import { getArchiveEventMetadata, isSafeArchiveUrl } from "../../../../utils/pastEventArchive";
+import { getYouTubeThumbnailUrl } from "../../../../utils/premiere";
+import { loadRecordingsOnce } from "../../../../utils/recordingData";
+import type { RecordingRoute } from "../../../../utils/recordingRoutes";
+
+export async function getStaticPaths() {
+  const events = await getCollection("pastEvents");
+  const { routes, activeRoute } = await loadRecordingsOnce(
+    events.map((event) => ({
+      slug: event.id.replace(/\/index$/, ""),
+      speakersUrl: event.data.archiveLinks?.speakersUrl,
+    })),
+    FEATURED_SESSION_PREMIERE
+  );
+
+  return routes.map((route) => {
+    const event = events.find((entry) => entry.id.replace(/\/index$/, "") === route.eventSlug);
+    return {
+      params: { event: route.eventSlug, key: route.key },
+      props: {
+        route,
+        isActivePremiere: activeRoute?.path === route.path,
+        localEventTitle: event?.data.title ?? route.eventSlug,
+        archiveUrl: event?.data.archiveLinks?.archiveUrl,
+      },
+    };
+  });
+}
+
+interface Props {
+  route: RecordingRoute;
+  isActivePremiere: boolean;
+  localEventTitle: string;
+  archiveUrl?: string;
+}
+
+const { route, isActivePremiere, localEventTitle, archiveUrl } = Astro.props;
+
+// Event title follows the event page: canonical archive first, local fallback.
+const archiveMetadata = await getArchiveEventMetadata(archiveUrl);
+const eventTitle = archiveMetadata?.title || localEventTitle;
+const eventHref = `/past-events/${route.eventSlug}/`;
+const speakerList = new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(route.speakers);
+
+// Share metadata depends only on archive data, so it stays identical before,
+// during and after a premiere promotion and after the promotion rotates.
+const description = `Watch "${route.title}" by ${speakerList}, a session recording from ${eventTitle} by Hackerspace Mumbai.`;
+const youTubeThumbnail = getYouTubeThumbnailUrl(route.recordingUrl);
+const shareImage = youTubeThumbnail
+  ? { src: youTubeThumbnail, width: 1280, height: 720 }
+  : { src: socialPreviewImage.src, width: socialPreviewImage.width, height: socialPreviewImage.height };
+const shareImageAlt = youTubeThumbnail
+  ? `Video thumbnail for ${route.title} by ${speakerList}`
+  : "Hackerspace Mumbai";
+const premiere = isActivePremiere ? FEATURED_SESSION_PREMIERE : null;
+const archiveHref = isSafeArchiveUrl(archiveUrl) ? archiveUrl : undefined;
+const linkClass =
+  "inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-primary text-primary hover:bg-primary hover:text-primary-content transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
+---
+
+<Layout
+  title={`${route.title} - Recording - Hackerspace Mumbai`}
+  socialTitle={route.title}
+  description={description}
+  image={shareImage.src}
+  imageWidth={shareImage.width}
+  imageHeight={shareImage.height}
+  imageAlt={shareImageAlt}
+  canonical={route.canonicalUrl}
+  tags={["session recording", "hackerspace mumbai", route.eventSlug]}
+  type="website"
+>
+  <div class="bg-gradient-to-b from-primary/10 to-base-100 py-8 px-4">
+    <div class="max-w-5xl mx-auto">
+      <nav aria-label="Breadcrumb">
+        <ol class="flex flex-wrap items-center gap-2 text-sm">
+          <li><a href="/" class="text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1">Home</a></li>
+          <li class="text-base-content/60" aria-hidden="true">/</li>
+          <li><a href="/past-events" class="text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1">Past Events</a></li>
+          <li class="text-base-content/60" aria-hidden="true">/</li>
+          <li><a href={eventHref} class="text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1">{eventTitle}</a></li>
+          <li class="text-base-content/60" aria-hidden="true">/</li>
+          <li class="text-base-content font-medium" aria-current="page">Recording</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+
+  <section class="py-10 sm:py-14 px-4 bg-base-100 text-base-content" aria-labelledby="recording-title">
+    <div class="max-w-5xl mx-auto space-y-10">
+      <header>
+        <p class="text-sm font-semibold text-primary">Session recording · {eventTitle}</p>
+        <h1 id="recording-title" class="mt-2 text-3xl sm:text-4xl font-bold text-base-content">{route.title}</h1>
+        <p class="mt-3 text-base text-base-content/80">
+          <span class="font-semibold">{route.speakers.length > 1 ? "Speakers" : "Speaker"}:</span>
+          {" "}{speakerList}
+        </p>
+      </header>
+
+      {premiere ? (
+        <FeaturedPremiereSection premiere={premiere} />
+      ) : (
+        <section class="rounded-xl border border-base-300 bg-base-100 p-6 sm:p-8" aria-labelledby="recording-watch-heading">
+          <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
+            {youTubeThumbnail && (
+              <a
+                href={route.recordingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group block overflow-hidden rounded-lg border border-base-300 bg-base-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                aria-label={`Watch Recording on YouTube: ${route.title} (opens in new window)`}
+              >
+                <img
+                  src={youTubeThumbnail}
+                  alt=""
+                  width="1280"
+                  height="720"
+                  loading="eager"
+                  class="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </a>
+            )}
+            <div>
+              <h2 id="recording-watch-heading" class="text-2xl font-bold text-base-content">Watch the recording</h2>
+              <p class="mt-2 text-sm text-base-content/80">{description}</p>
+              <a
+                href={route.recordingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-semibold text-primary-content transition-colors hover:bg-primary-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              >
+                Watch Recording
+                <span class="sr-only">(opens in new window)</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section class="rounded-xl border border-base-300 bg-base-100 p-6 sm:p-8" aria-labelledby="recording-resources-heading">
+        <h2 id="recording-resources-heading" class="text-xl font-bold text-base-content mb-4">Event and speaker resources</h2>
+        <div class="flex flex-wrap gap-3">
+          <a href={eventHref} class={linkClass}>Event page and session resources</a>
+          {route.resources.map((resource) => (
+            <a href={resource.href} target="_blank" rel="noopener noreferrer" class={linkClass}>
+              {resource.label}<span class="sr-only"> (opens in new window)</span>
+            </a>
+          ))}
+          {route.speakerArchiveLinks.map((link) => (
+            <a href={link.href} target="_blank" rel="noopener noreferrer" class={linkClass}>
+              {link.label}<span class="sr-only"> (opens in new window)</span>
+            </a>
+          ))}
+          {archiveHref && (
+            <a href={archiveHref} target="_blank" rel="noopener noreferrer" class={linkClass}>
+              Event archive<span class="sr-only"> (opens in new window)</span>
+            </a>
+          )}
+        </div>
+      </section>
+    </div>
+  </section>
+</Layout>

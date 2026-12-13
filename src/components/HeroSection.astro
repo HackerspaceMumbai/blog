@@ -28,6 +28,7 @@ const upcomingBadgeText = featuredPremiere?.upcomingBadgeText ?? 'LIVE PREMIERE'
 ---
 
 <section
+  id="youtube-premiere"
   class="premiere-hero relative bg-base-100 text-base-content home-gutter"
   aria-label="Hackerspace Mumbai community hero section"
   data-premiere-hero
@@ -130,6 +131,7 @@ const upcomingBadgeText = featuredPremiere?.upcomingBadgeText ?? 'LIVE PREMIERE'
 <style>
   .premiere-hero {
     min-height: min(38rem, calc(100vh - 4.5rem));
+    scroll-margin-top: 80px;
     display: flex;
     align-items: center;
     padding-top: 3.5rem;
@@ -142,6 +144,11 @@ const upcomingBadgeText = featuredPremiere?.upcomingBadgeText ?? 'LIVE PREMIERE'
     grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem;
     align-items: center;
+  }
+
+  /* The scoped display rule above outranks Tailwind's `hidden`; keep state panels exclusive. */
+  .hero-split.hidden {
+    display: none;
   }
 
   .hero-overline {

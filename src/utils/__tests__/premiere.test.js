@@ -165,32 +165,30 @@ describe('getPremiereTimeBounds', () => {
 });
 
 describe('shipped premiere config binds to the real archive session card', () => {
-  it('matches Anshul’s card built from anshul2209/speaker.md frontmatter', () => {
-    // Frontmatter copied verbatim from
-    // HackerspaceMumbai/events .../speakers/anshul2209/speaker.md
+  it('matches Santosh’s card built from the #Nov26MTP speaker frontmatter', () => {
     const sessions = groupResourcesBySession(
       speakerResourcesFromFrontmatter({
-        name: 'Anshul Bansal',
-        sessionTitle: "Your Server-Rendered App Doesn't Know Who It's Talking To",
-        github: 'anshul2209',
-        slides:
-          'https://raw.githubusercontent.com/HackerspaceMumbai/events/main/events/2026/2026-09-05-github-copilot-dev-days-mumbai/speakers/anshul2209/assets/dev-days-mumbai-deck.pdf',
+        name: 'Santosh Yadav',
+        sessionTitle: "A Brief History of Code Review (And What's Next)",
+        github: 'santoshyadav',
+        recording: 'https://www.youtube.com/watch?v=d5SxJFL4gyQ',
       })
     );
 
     expect(sessions).toHaveLength(1);
-    expect(sessions[0].resources.map((r) => r.resourceType)).toEqual(['slides']);
+    expect(sessions[0].resources.map((r) => r.resourceType)).toEqual(['recording']);
     expect(isPremiereSession(sessions[0], FEATURED_SESSION_PREMIERE)).toBe(true);
-    expect(FEATURED_SESSION_PREMIERE?.watchUrl).toBe('https://youtu.be/APOA5Qz-zig');
-    expect(FEATURED_SESSION_PREMIERE?.speakerName).toBe('Anshul Bansal');
-    expect(FEATURED_SESSION_PREMIERE?.startAt).toBe('2026-10-15T21:00:00+05:30');
+    expect(FEATURED_SESSION_PREMIERE?.watchUrl).toBe('https://www.youtube.com/watch?v=d5SxJFL4gyQ');
+    expect(FEATURED_SESSION_PREMIERE?.speakerName).toBe('Santosh Yadav');
+    expect(FEATURED_SESSION_PREMIERE?.startAt).toBe('2026-12-16T19:30:00+05:30');
+    expect(FEATURED_SESSION_PREMIERE?.endAt).toBe('2026-12-16T20:15:00+05:30');
   });
 
-  it('requires a configured title alias if the archive renames Anshul’s session title', () => {
+  it('requires a configured title alias if the archive renames Santosh’s session title', () => {
     const sessions = groupResourcesBySession(
       speakerResourcesFromFrontmatter({
-        name: 'Anshul Bansal',
-        sessionTitle: 'Traffic-Aware Server Rendering',
+        name: 'Santosh Yadav',
+        sessionTitle: 'Code Review Then and Now',
         slides: 'https://example.com/slides.pdf',
       })
     );
@@ -198,13 +196,13 @@ describe('shipped premiere config binds to the real archive session card', () =>
     expect(isPremiereSession(sessions[0], FEATURED_SESSION_PREMIERE)).toBe(false);
     expect(isPremiereSession(sessions[0], {
       ...FEATURED_SESSION_PREMIERE,
-      sessionTitleAliases: ['Traffic-Aware Server Rendering'],
+      sessionTitleAliases: ['Code Review Then and Now'],
     })).toBe(true);
   });
 
   it('binds only the promoted talk when its presenter has additional sessions', () => {
     const sessions = groupResourcesBySession(speakerResourcesFromFrontmatter({
-      name: 'Anshul Bansal',
+      name: 'Santosh Yadav',
       sessionTitle: FEATURED_SESSION_PREMIERE.sessionTitle,
       coSpeakers: ['alice'],
       slides: 'https://example.com/shared',
