@@ -42,41 +42,70 @@ const API_HEADERS = {
 
 const API_PAGE_URL = /^https:\/\/api\.github\.com\/repos\/HackerspaceMumbai\/events\/contents\//;
 
-async function request(url: string, accept: Record<string, string>, fetchImpl: typeof fetch): Promise<Response> {
+async function request<T>(
+  url: string,
+  accept: Record<string, string>,
+  fetchImpl: typeof fetch,
+  readBody: (response: Response) => Promise<T>,
+  timeoutMs: number
+): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), ARCHIVE_FETCH_TIMEOUT_MS);
-  let response: Response;
+  let timer: ReturnType<typeof setTimeout>;
+  const pendingRequest = (async () => {
+    let response: Response;
+    try {
+      response = await fetchImpl(url, { headers: accept, signal: controller.signal });
+    } catch (error) {
+      throw new ArchiveRetrievalError(
+        'network',
+        url,
+        error instanceof Error ? error.message : 'request failed'
+      );
+    }
+    if (!response.ok) {
+      const remaining = response.headers.get('x-ratelimit-remaining');
+      const retryAfter = response.headers.get('retry-after');
+      if (response.status === 429 || (response.status === 403 && (remaining === '0' || retryAfter))) {
+        const reset = Number(response.headers.get('x-ratelimit-reset'));
+        const resetText = Number.isFinite(reset) && reset > 0
+          ? ` until ${new Date(reset * 1000).toISOString()}`
+          : retryAfter ? ` for ${retryAfter}s` : '';
+        throw new ArchiveRetrievalError('rate-limited', url, `HTTP ${response.status}, rate limited${resetText}`);
+      }
+      throw new ArchiveRetrievalError('http', url, `HTTP ${response.status}`);
+    }
+    try {
+      return await readBody(response);
+    } catch (error) {
+      throw new ArchiveRetrievalError(
+        'incomplete',
+        url,
+        error instanceof Error ? error.message : 'response body could not be read'
+      );
+    }
+  })();
+  const timeout = new Promise<T>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new ArchiveRetrievalError('incomplete', url, `response exceeded ${timeoutMs}ms timeout`));
+    }, timeoutMs);
+  });
   try {
-    response = await fetchImpl(url, { headers: accept, signal: controller.signal });
-  } catch (error) {
-    throw new ArchiveRetrievalError(
-      'network',
-      url,
-      error instanceof Error ? error.message : 'request failed'
-    );
+    return await Promise.race([pendingRequest, timeout]);
   } finally {
     clearTimeout(timer);
   }
-
-  if (response.ok) {
-    return response;
-  }
-
-  const remaining = response.headers.get('x-ratelimit-remaining');
-  const retryAfter = response.headers.get('retry-after');
-  if (response.status === 429 || (response.status === 403 && (remaining === '0' || retryAfter))) {
-    const reset = Number(response.headers.get('x-ratelimit-reset'));
-    const resetText = Number.isFinite(reset) && reset > 0
-      ? ` until ${new Date(reset * 1000).toISOString()}`
-      : retryAfter ? ` for ${retryAfter}s` : '';
-    throw new ArchiveRetrievalError('rate-limited', url, `HTTP ${response.status}, rate limited${resetText}`);
-  }
-  throw new ArchiveRetrievalError('http', url, `HTTP ${response.status}`);
 }
 
-function nextPageUrl(link: string | null): string | null {
-  const match = link?.split(',').map((part) => part.match(/<([^>]+)>\s*;\s*rel="next"/)).find(Boolean);
-  return match ? match[1] : null;
+function nextPageUrl(link: string | null): { url: string | null; malformed: boolean } {
+  if (!link) return { url: null, malformed: false };
+  const parts = link.split(',');
+  for (const part of parts) {
+    if (!/(?:^|;)\s*rel\s*=\s*"?next"?\s*(?:;|$)/i.test(part)) continue;
+    const match = part.match(/<([^<>]+)>\s*;\s*rel\s*=\s*"next"/i);
+    return match ? { url: match[1], malformed: false } : { url: null, malformed: true };
+  }
+  return { url: null, malformed: false };
 }
 
 interface ContentsEntry {
@@ -90,7 +119,8 @@ interface ContentsEntry {
  */
 export async function listArchiveDirectoryStrict(
   treeUrl: string,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  timeoutMs = ARCHIVE_FETCH_TIMEOUT_MS
 ): Promise<ContentsEntry[]> {
   const firstUrl = getGitHubContentsApiUrl(treeUrl);
   if (!firstUrl) {
@@ -108,17 +138,10 @@ export async function listArchiveDirectoryStrict(
     }
     visited.add(url);
 
-    const response = await request(url, API_HEADERS, fetchImpl);
-    let body: unknown;
-    try {
-      body = await response.json();
-    } catch (error) {
-      throw new ArchiveRetrievalError(
-        'incomplete',
-        url,
-        `listing body is not complete JSON (${error instanceof Error ? error.message : 'parse error'})`
-      );
-    }
+    const { body, link } = await request(url, API_HEADERS, fetchImpl, async (response) => ({
+      body: await response.json() as unknown,
+      link: response.headers.get('link'),
+    }), timeoutMs);
     if (!Array.isArray(body)) {
       throw new ArchiveRetrievalError('schema', url, 'listing is not a directory array');
     }
@@ -136,7 +159,11 @@ export async function listArchiveDirectoryStrict(
       entries.push({ name: (item as ContentsEntry).name, type: (item as ContentsEntry).type });
     }
 
-    url = nextPageUrl(response.headers.get('link'));
+    const next = nextPageUrl(link);
+    if (next.malformed) {
+      throw new ArchiveRetrievalError('incomplete', url, 'listing advertises a malformed next-page link');
+    }
+    url = next.url;
     paged ||= Boolean(url);
   }
 
@@ -156,13 +183,14 @@ export async function listArchiveDirectoryStrict(
  */
 export async function loadArchiveSpeakersStrict(
   speakersUrl: string,
-  fetchImpl: typeof fetch = fetch
+  fetchImpl: typeof fetch = fetch,
+  timeoutMs = ARCHIVE_FETCH_TIMEOUT_MS
 ): Promise<ArchivedSpeakerFile[]> {
   if (!isIngestibleArchiveUrl(speakersUrl)) {
     throw new ArchiveRetrievalError('schema', speakersUrl, 'not an ingestible HackerspaceMumbai/events tree URL');
   }
 
-  const dirs = (await listArchiveDirectoryStrict(speakersUrl, fetchImpl))
+  const dirs = (await listArchiveDirectoryStrict(speakersUrl, fetchImpl, timeoutMs))
     .filter((entry) => entry.type === 'dir')
     .map((entry) => entry.name)
     .sort((a, b) => a.localeCompare(b));
@@ -172,17 +200,17 @@ export async function loadArchiveSpeakersStrict(
     if (!rawUrl || !isIngestibleRawArchiveUrl(rawUrl)) {
       throw new ArchiveRetrievalError('schema', `${speakersUrl}/${dir}`, 'speaker file URL is not ingestible');
     }
-    const response = await request(rawUrl, { Accept: 'text/plain', 'User-Agent': 'hackmum-blog-build' }, fetchImpl);
-    let markdown: string;
-    try {
-      markdown = await response.text();
-    } catch (error) {
-      throw new ArchiveRetrievalError('incomplete', rawUrl, error instanceof Error ? error.message : 'body read failed');
-    }
+    const markdown = await request(
+      rawUrl,
+      { Accept: 'text/plain', 'User-Agent': 'hackmum-blog-build' },
+      fetchImpl,
+      (response) => response.text(),
+      timeoutMs
+    );
     try {
       const fields = parseSpeakerFrontmatter(markdown);
       fields.github ||= dir;
-      return { dir, folderUrl: `${speakersUrl.replace(/\/$/, '')}/${dir}`, fields };
+      return { dir, folderUrl: `${speakersUrl.replace(/\/$/, '')}/${encodeURIComponent(dir)}`, fields };
     } catch (error) {
       throw new ArchiveRetrievalError('parse', rawUrl, error instanceof Error ? error.message : 'invalid speaker frontmatter');
     }

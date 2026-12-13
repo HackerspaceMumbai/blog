@@ -6,6 +6,7 @@ import {
 } from '../archiveStrictRetrieval.ts';
 import { loadRecordings } from '../recordingData.ts';
 import {
+  getRecordingShareDescription,
   buildRecordingRoutes,
   getPremiereRecordingPath,
   getRecordingIdentity,
@@ -64,6 +65,39 @@ describe('strict archive retrieval', () => {
     expect(speakers[0].folderUrl).toBe(`${TREE}/santoshyadavdev`);
   });
 
+  it('keeps the timeout active while reading a stalled response body', async () => {
+    const fetchImpl = vi.fn(async (_url, { signal }) => new Response(new ReadableStream({
+      start(controller) {
+        signal.addEventListener('abort', () => controller.error(new Error('aborted')), { once: true });
+      },
+    })));
+    await expect(loadArchiveSpeakersStrict(TREE, fetchImpl, 10))
+      .rejects.toMatchObject({ kind: 'incomplete' });
+  });
+
+  it('rejects a malformed advertised next-page link', async () => {
+    const fetchImpl = archiveFetch({
+      [API]: json([], {
+        headers: {
+          link: '<https://api.github.com/repos/HackerspaceMumbai/events/contents/events/2026/next?ref=main; rel="next"',
+        },
+      }),
+    });
+    await expect(loadArchiveSpeakersStrict(TREE, fetchImpl))
+      .rejects.toMatchObject({ kind: 'incomplete' });
+  });
+
+  it('encodes speaker folder names in generated archive links', async () => {
+    const dir = 'alice#talk';
+    const raw = `${RAW}/alice%23talk/speaker.md`;
+    const fetchImpl = archiveFetch({
+      [API]: json([{ name: dir, type: 'dir' }]),
+      [raw]: new Response(speakerMd('name: Alice\nsessionTitle: Talk')),
+    });
+    const [speaker] = await loadArchiveSpeakersStrict(TREE, fetchImpl);
+    expect(speaker.folderUrl).toBe(`${TREE}/alice%23talk`);
+  });
+
   it('follows Link pagination and fails when a later page fails', async () => {
     const page2 = 'https://api.github.com/repos/HackerspaceMumbai/events/contents/events/2026/2026-11-28-recap/speakers?ref=main&page=2';
     const first = () => json([{ name: 'a', type: 'dir' }], { headers: { link: `<${page2}>; rel="next"` } });
@@ -77,6 +111,20 @@ describe('strict archive retrieval', () => {
 
     const failing = archiveFetch({ [API]: first, [page2]: new Response('boom', { status: 502 }) });
     await expect(loadArchiveSpeakersStrict(TREE, failing)).rejects.toMatchObject({ kind: 'http' });
+  });
+
+  it('skips a valid recording when an untitled session claims the same identity', () => {
+    const { routes, skipped } = buildRecordingRoutes([
+      { eventSlug: 'e1', speakers: [
+        speakerFile('titled', { name: 'Titled', sessionTitle: 'Known talk', recording: 'https://youtu.be/AAAAAAAAAAA' }),
+      ] },
+      { eventSlug: 'e2', speakers: [
+        speakerFile('untitled', { name: 'Untitled', recording: 'https://youtu.be/AAAAAAAAAAA' }),
+      ] },
+    ]);
+    expect(routes).toEqual([]);
+    expect(skipped).toHaveLength(2);
+    expect(skipped.every((issue) => issue.reason.includes('claimed by 2 different sessions'))).toBe(true);
   });
 
   it.each([
@@ -95,6 +143,15 @@ describe('strict archive retrieval', () => {
     expect(error).toBeInstanceOf(ArchiveRetrievalError);
     expect(error.kind).toBe(kind);
     expect(error.message).toContain('[recordings]');
+  });
+
+  describe('recording share description', () => {
+    it('depends only on archived recording title and speakers', () => {
+      expect(getRecordingShareDescription({
+        title: 'A talk',
+        speakers: ['Alice', 'Bob', 'Carol'],
+      })).toBe('Watch "A talk" by Alice, Bob, and Carol, a session recording from Hackerspace Mumbai.');
+    });
   });
 
   it('fails when a required file cannot be fetched or parsed', async () => {
@@ -126,6 +183,7 @@ describe('recording identity', () => {
       'https://www.youtube.com/watch?v=d5SxJFL4gyQ&t=42s&list=PL1',
       'https://youtube.com/live/d5SxJFL4gyQ?feature=share',
       'https://m.youtube.com/watch?feature=share&v=d5SxJFL4gyQ',
+      'https://music.youtube.com/watch?v=d5SxJFL4gyQ',
     ]) {
       expect(getRecordingIdentity(url)).toMatchObject({ ok: true, key: 'd5SxJFL4gyQ' });
     }
@@ -165,6 +223,38 @@ describe('buildRecordingRoutes', () => {
     expect(routes[0].speakers).toEqual(['Alice', 'Bob']);
     expect(routes[0].resources).toEqual([{ label: 'Slides', href: 'https://example.com/s.pdf' }]);
     expect(routes[0].canonicalUrl).toBe('https://hackmum.in/recordings/november-recap/AbCdEfGhIjK/');
+  });
+
+  it('collects links and archive folders from co-presenter files without a recording field', () => {
+    const { routes } = buildRecordingRoutes([{
+      eventSlug: 'november-recap',
+      speakers: [
+        speakerFile('alice', {
+          name: 'Alice',
+          github: 'alice',
+          sessionTitle: 'Pairing',
+          coSpeakers: ['bob'],
+          recording: 'https://youtu.be/AbCdEfGhIjK',
+        }),
+        speakerFile('bob', {
+          name: 'Bob',
+          github: 'bob',
+          sessionTitle: 'Pairing!',
+          slides: 'http://example.com/slides.pdf',
+          repository: 'https://github.com/example/project',
+        }),
+      ],
+    }]);
+    expect(routes).toHaveLength(1);
+    expect(routes[0].speakers).toEqual(['Alice', 'Bob']);
+    expect(routes[0].resources).toEqual([
+      { label: 'Slides', href: 'http://example.com/slides.pdf' },
+      { label: 'Repository', href: 'https://github.com/example/project' },
+    ]);
+    expect(routes[0].speakerArchiveLinks.map((link) => link.href)).toEqual([
+      `${TREE}/alice`,
+      `${TREE}/bob`,
+    ]);
   });
 
   it('skips invalid and ambiguous recordings instead of overwriting pages', () => {

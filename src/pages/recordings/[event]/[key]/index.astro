@@ -7,7 +7,7 @@ import { FEATURED_SESSION_PREMIERE } from "../../../../data/featuredSessionPremi
 import { getArchiveEventMetadata, isSafeArchiveUrl } from "../../../../utils/pastEventArchive";
 import { getYouTubeThumbnailUrl } from "../../../../utils/premiere";
 import { loadRecordingsOnce } from "../../../../utils/recordingData";
-import type { RecordingRoute } from "../../../../utils/recordingRoutes";
+import { formatSpeakerList, getRecordingShareDescription, type RecordingRoute } from "../../../../utils/recordingRoutes";
 
 export async function getStaticPaths() {
   const events = await getCollection("pastEvents");
@@ -46,11 +46,11 @@ const { route, isActivePremiere, localEventTitle, archiveUrl } = Astro.props;
 const archiveMetadata = await getArchiveEventMetadata(archiveUrl);
 const eventTitle = archiveMetadata?.title || localEventTitle;
 const eventHref = `/past-events/${route.eventSlug}/`;
-const speakerList = new Intl.ListFormat("en", { style: "long", type: "conjunction" }).format(route.speakers);
+const speakerList = formatSpeakerList(route.speakers);
 
 // Share metadata depends only on archive data, so it stays identical before,
 // during and after a premiere promotion and after the promotion rotates.
-const description = `Watch "${route.title}" by ${speakerList}, a session recording from ${eventTitle} by Hackerspace Mumbai.`;
+const description = getRecordingShareDescription(route);
 const youTubeThumbnail = getYouTubeThumbnailUrl(route.recordingUrl);
 const shareImage = youTubeThumbnail
   ? { src: youTubeThumbnail, width: 1280, height: 720 }

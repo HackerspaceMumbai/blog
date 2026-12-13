@@ -56,6 +56,18 @@ export interface RecordingRouteResult {
   skipped: RecordingIssue[];
 }
 
+export function formatSpeakerList(speakers: string[]): string {
+  if (speakers.length < 2) return speakers[0] ?? '';
+  if (speakers.length === 2) return `${speakers[0]} and ${speakers[1]}`;
+  return `${speakers.slice(0, -1).join(', ')}, and ${speakers[speakers.length - 1]}`;
+}
+
+export function getRecordingShareDescription(
+  route: Pick<RecordingRoute, 'title' | 'speakers'>
+): string {
+  return `Watch "${route.title}" by ${formatSpeakerList(route.speakers)}, a session recording from Hackerspace Mumbai.`;
+}
+
 const NON_YOUTUBE_KEY_PREFIX = 'r-';
 
 function normalizeTitle(title: string): string {
@@ -173,6 +185,27 @@ interface RecordingCandidate {
   source: string;
 }
 
+interface SessionSource {
+  eventSlug: string;
+  source: string;
+  title: string;
+  speakers: string[];
+  folderUrl: string;
+  recording?: string;
+  slides?: string;
+  repository?: string;
+}
+
+function isHttpResourceUrl(value: string | undefined): value is string {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 function collectCandidates(
   events: ArchivedEventSpeakers[],
   skipped: RecordingIssue[]
@@ -186,50 +219,79 @@ function collectCandidates(
       names.set(handle, fields.name?.trim() || fields.github?.trim() || dir);
     }
 
+    const sessions: SessionSource[] = [];
     for (const { dir, folderUrl, fields } of event.speakers) {
       const speakerName = fields.name?.trim() || fields.github?.trim() || dir;
-      const sessions = [fields, ...(fields.additionalSessions ?? [])];
-      sessions.forEach((session, index) => {
-        if (session.recording === undefined) {
-          return;
-        }
+      [fields, ...(fields.additionalSessions ?? [])].forEach((session, index) => {
         const source = `${event.eventSlug}/speakers/${dir}/speaker.md${index ? ` (additionalSessions[${index - 1}])` : ''}`;
         const title = session.sessionTitle?.trim() ?? '';
         const coSpeakers = (session.coSpeakers ?? []).map(
           (handle) => names.get(normalizeHandle(handle)) ?? normalizeHandle(handle)
         );
         const speakers = [...new Set([speakerName, ...coSpeakers])];
-        const identity = getRecordingIdentity(session.recording);
-
-        if (!identity.ok || !title) {
-          skipped.push({
-            eventSlug: event.eventSlug,
-            source,
-            title: title || undefined,
-            speakers,
-            recording: session.recording,
-            reason: identity.ok ? 'session has no sessionTitle' : identity.reason,
-          });
-          return;
-        }
-
-        const resources: RecordingResourceLink[] = [];
-        if (session.slides?.startsWith('https://')) {
-          resources.push({ label: 'Slides', href: session.slides });
-        }
-        if (session.repository?.startsWith('https://')) {
-          resources.push({ label: 'Repository', href: session.repository });
-        }
-
-        candidates.push({
+        sessions.push({
           eventSlug: event.eventSlug,
-          identity,
+          source,
           title,
           speakers,
-          resources,
-          speakerArchiveLinks: [{ label: `${speakerName} in the event archive`, href: folderUrl }],
-          source,
+          folderUrl,
+          recording: session.recording,
+          slides: session.slides,
+          repository: session.repository,
         });
+      });
+    }
+
+    for (const session of sessions) {
+      if (session.recording === undefined) {
+        continue;
+      }
+      const identity = getRecordingIdentity(session.recording);
+      if (!identity.ok) {
+        skipped.push({
+          eventSlug: event.eventSlug,
+          source: session.source,
+          title: session.title || undefined,
+          speakers: session.speakers,
+          recording: session.recording,
+          reason: identity.reason,
+        });
+        continue;
+      }
+
+      const sessionKey = normalizeTitle(session.title);
+      const related = sessionKey
+        ? sessions.filter((candidate) => normalizeTitle(candidate.title) === sessionKey)
+        : [session];
+      const resources: RecordingResourceLink[] = [];
+      const addResource = (label: string, href: string | undefined) => {
+        if (isHttpResourceUrl(href) && !resources.some((resource) => resource.href === href)) {
+          resources.push({ label, href });
+        }
+      };
+      for (const relatedSession of related) {
+        addResource('Slides', relatedSession.slides);
+        addResource('Repository', relatedSession.repository);
+      }
+
+      const speakerArchiveLinks = related
+        .filter((relatedSession, index) =>
+          related.findIndex((candidate) => candidate.folderUrl === relatedSession.folderUrl) === index
+        )
+        .map((relatedSession) => ({
+          label: `${relatedSession.speakers[0]} in the event archive`,
+          href: relatedSession.folderUrl,
+        }));
+      const speakers = [...new Set(related.flatMap((relatedSession) => relatedSession.speakers))];
+
+      candidates.push({
+        eventSlug: event.eventSlug,
+        identity,
+        title: session.title,
+        speakers,
+        resources,
+        speakerArchiveLinks,
+        source: session.source,
       });
     }
   }
@@ -273,6 +335,18 @@ export function buildRecordingRoutes(events: ArchivedEventSpeakers[]): Recording
     }
 
     const [first, ...rest] = claims;
+    if (!first.title) {
+      for (const claim of claims) {
+        skipped.push({
+          eventSlug: claim.eventSlug,
+          source: claim.source,
+          speakers: claim.speakers,
+          recording: claim.identity.url,
+          reason: 'session has no sessionTitle',
+        });
+      }
+      continue;
+    }
     const route: RecordingRoute = {
       eventSlug: first.eventSlug,
       key,
