@@ -19,11 +19,17 @@ export interface PastEventCardProps {
   eventId?: string;
   slug?: string;
   archiveLinks?: PastEventArchiveLinks;
+  /** Permanent /past-events/#anchor for this card. */
+  anchor: string;
+  /** Heading id: a preserved legacy fragment or `<anchor>-title`. */
+  headingId: string;
+  /** Recap blog post; when set the title links there and a separate # permalink is shown. */
+  recapHref?: string;
 }
 
 type Props = PastEventCardProps;
 
-const { title, date, location, description, speakerResources = [], coverImage, eventId = '', slug = '', archiveLinks } = Astro.props;
+const { title, date, location, description, speakerResources = [], coverImage, eventId = '', slug = '', archiveLinks, anchor, headingId, recapHref } = Astro.props;
 
 // Format date
 const formattedDate = new Intl.DateTimeFormat('en-US', {
@@ -32,14 +38,8 @@ const formattedDate = new Intl.DateTimeFormat('en-US', {
   day: 'numeric',
 }).format(date);
 
-// Sanitize title for valid HTML ID (only ASCII alphanumerics and hyphens)
-const sanitizedId = `event-${title
-  .toLowerCase()
-  .replace(/[^\w\s-]/g, '') // Remove special characters and emoji
-  .replace(/\s+/g, '-')
-  .replace(/-+/g, '-') // Replace multiple hyphens with single
-  .replace(/^-|-$/g, '')}`;
-
+const titleLinkClass = 'hover:text-primary transition-colors rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-base-100';
+const permalinkGlyphClass = 'text-primary/70 font-semibold';
 // Extract event slug and resolve resource URLs (credit-only sessions are kept)
 const eventSlug = getEventSlug(eventId);
 const resolvedResources = resolveSpeakerResourceUrls(speakerResources, eventSlug);
@@ -68,9 +68,10 @@ const galleryHref = getPastEventGalleryHref(slug, archiveLinks);
 ---
 
 <article 
-  class="card bg-base-100 border border-base-300 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden"
+  id={anchor}
+  class="card bg-base-100 border border-base-300 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden scroll-mt-24 target:ring-2 target:ring-primary/80 has-[:target]:ring-2 has-[:target]:ring-primary/80"
   role="article"
-  aria-labelledby={sanitizedId}
+  aria-labelledby={headingId}
 >
   <!-- Event Header with Cover Image -->
   {coverImage && (
@@ -101,10 +102,25 @@ const galleryHref = getPastEventGalleryHref(slug, archiveLinks);
     </div>
     
     <h3 
-      id={sanitizedId}
-      class="card-title text-2xl font-bold text-base-content mb-2 hover:text-primary transition-colors"
+      id={headingId}
+      class="card-title text-2xl font-bold text-base-content mb-2 scroll-mt-24"
     >
-      {title}
+      {recapHref ? (
+        <>
+          <a href={recapHref} class={titleLinkClass}>{title}</a>
+          <a
+            href={`#${anchor}`}
+            class={`inline-flex items-center justify-center min-w-6 min-h-6 ${permalinkGlyphClass} ${titleLinkClass}`}
+          >
+            <span aria-hidden="true">#</span>
+            <span class="sr-only">Permalink to {title}</span>
+          </a>
+        </>
+      ) : (
+        <a href={`#${anchor}`} class={titleLinkClass}>
+          {title}<span aria-hidden="true" class={`ml-2 ${permalinkGlyphClass}`}>#</span>
+        </a>
+      )}
     </h3>
 
     <p class="text-sm text-base-content/70 mb-4 flex items-center gap-2">
