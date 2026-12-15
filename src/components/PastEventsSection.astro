@@ -42,7 +42,7 @@ const getPastEventSlug = (event: CollectionEntry<'pastEvents'>) => event.id.repl
 // Permanent deep-link ids keyed by collection id; a collision fails the build instead of reassigning a published link.
 const pastEventIds = new Map(
   events.map((event) => {
-    const anchor = getPastEventAnchor(event.id);
+    const anchor = getPastEventAnchor(event.id, event.data.anchor);
     return [event.id, { id: event.id, anchor, headingId: getPastEventHeadingId(event.id, anchor) }];
   })
 );

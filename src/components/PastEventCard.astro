@@ -103,14 +103,14 @@ const galleryHref = getPastEventGalleryHref(slug, archiveLinks);
     
     <h3 
       id={headingId}
-      class="card-title text-2xl font-bold text-base-content mb-2 scroll-mt-24"
+      class="card-title items-baseline gap-1 text-2xl font-bold text-base-content mb-2 scroll-mt-24"
     >
       {recapHref ? (
         <>
           <a href={recapHref} class={titleLinkClass}>{title}</a>
           <a
             href={`#${anchor}`}
-            class={`inline-flex items-center justify-center min-w-6 min-h-6 ${permalinkGlyphClass} ${titleLinkClass}`}
+            class={`min-w-6 min-h-6 text-start ${permalinkGlyphClass} ${titleLinkClass}`}
           >
             <span aria-hidden="true">#</span>
             <span class="sr-only">Permalink to {title}</span>
@@ -118,7 +118,7 @@ const galleryHref = getPastEventGalleryHref(slug, archiveLinks);
         </>
       ) : (
         <a href={`#${anchor}`} class={titleLinkClass}>
-          {title}<span aria-hidden="true" class={`ml-2 ${permalinkGlyphClass}`}>#</span>
+          {title}<span aria-hidden="true" class={`ml-1 ${permalinkGlyphClass}`}>#</span>
         </a>
       )}
     </h3>

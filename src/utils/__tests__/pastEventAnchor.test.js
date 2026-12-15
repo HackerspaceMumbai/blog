@@ -50,6 +50,8 @@ describe('getPastEventHeadingId', () => {
       expect(byId['september-2026-github-copilot-dev-days-mumbai']).toBe('event-github-copilot-dev-days-mumbai');
       expect(byId['april-2026-github-copilot-dev-days']).toBe('github-copilot-dev-days-title');
     }
+    expect(getPastEventHeadingId('april-2026-github-copilot-dev-days', 'some-override'))
+      .toBe('github-copilot-dev-days-title');
   });
 
   it('preserves the published Build //localhost heading id', () => {

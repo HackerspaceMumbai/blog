@@ -10,10 +10,10 @@ const MONTH_YEAR_PREFIX =
 const ANCHOR_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
- * Heading ids that were published (title-derived) before permanent anchors existed and still
- * resolve today. Frozen by collection id so they never change with titles or ordering.
- * `april-2026-github-copilot-dev-days` is intentionally absent: its old id duplicated
- * September's and always resolved to the September card.
+ * Heading ids frozen by collection id so they never change with titles, ordering, or anchor
+ * overrides. All but April are the published title-derived ids that still resolve today.
+ * April's old id duplicated September's (which always won), so September keeps it and April
+ * gets its own pinned id.
  */
 export const LEGACY_PAST_EVENT_HEADING_IDS: Readonly<Record<string, string>> = Object.freeze({
   'november-2026-github-universe-recap-mumbai':
@@ -21,6 +21,7 @@ export const LEGACY_PAST_EVENT_HEADING_IDS: Readonly<Record<string, string>> = O
   'october-2026-hacktoberfest-hack-day-mumbai': 'event-hacktoberfest-hack-day-mumbai',
   'september-2026-github-copilot-dev-days-mumbai': 'event-github-copilot-dev-days-mumbai',
   'june-2026-build-localhost-mumbai': 'event-build-localhost-mumbai',
+  'april-2026-github-copilot-dev-days': 'github-copilot-dev-days-title',
   'april-2026-global-azure': 'event-global-azure-2026-mumbai',
 });
 
