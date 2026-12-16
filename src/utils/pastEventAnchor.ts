@@ -52,7 +52,10 @@ export function getPastEventAnchor(id: string, anchorOverride?: string): string 
 
 /** Heading id: the preserved legacy id when one was published, otherwise `<anchor>-title`. */
 export function getPastEventHeadingId(id: string, anchor: string): string {
-  return LEGACY_PAST_EVENT_HEADING_IDS[toEntrySlug(id)] ?? `${anchor}-title`;
+  const slug = toEntrySlug(id);
+  return Object.prototype.hasOwnProperty.call(LEGACY_PAST_EVENT_HEADING_IDS, slug)
+    ? LEGACY_PAST_EVENT_HEADING_IDS[slug]
+    : `${anchor}-title`;
 }
 
 export interface PastEventIds {
