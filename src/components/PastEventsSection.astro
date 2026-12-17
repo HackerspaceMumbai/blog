@@ -5,6 +5,7 @@ import SectionHeading from './SectionHeading.astro';
 import CTAButton from './CTAButton.astro';
 import type { CollectionEntry } from 'astro:content';
 import { enrichPastEventFromArchive } from '../utils/pastEventArchive';
+import { assertUniquePastEventIds, getPastEventAnchor, getPastEventHeadingId } from '../utils/pastEventAnchor.ts';
 
 interface Props {
   events: CollectionEntry<'pastEvents'>[];
@@ -37,6 +38,15 @@ const enrichedEvents = (
 );
 
 const getPastEventSlug = (event: CollectionEntry<'pastEvents'>) => event.id.replace(/\/index$/, '');
+
+// Permanent deep-link ids keyed by collection id; a collision fails the build instead of reassigning a published link.
+const pastEventIds = new Map(
+  events.map((event) => {
+    const anchor = getPastEventAnchor(event.id, event.data.anchor);
+    return [event.id, { id: event.id, anchor, headingId: getPastEventHeadingId(event.id, anchor) }];
+  })
+);
+assertUniquePastEventIds([...pastEventIds.values()]);
 ---
 
 <section 
@@ -84,6 +94,9 @@ const getPastEventSlug = (event: CollectionEntry<'pastEvents'>) => event.id.repl
               eventId={event.id}
               slug={getPastEventSlug(event)}
               archiveLinks={event.data.archiveLinks}
+              anchor={pastEventIds.get(event.id)!.anchor}
+              headingId={pastEventIds.get(event.id)!.headingId}
+              recapHref={event.data.recapPostSlug ? `/blog/${event.data.recapPostSlug}/` : undefined}
             />
           </div>
         ))}

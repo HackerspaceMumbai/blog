@@ -1,5 +1,6 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
+import { isValidPastEventAnchor } from "./utils/pastEventAnchor.js";
 
 const posts = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),
@@ -30,6 +31,10 @@ const pastEvents = defineCollection({
     description: z.string().describe("Event description"),
     eventType: z.enum(["meetup", "workshop", "conference", "discussion", "hackathon", "other"]).optional().describe("Type of event"),
     coverImage: image().optional().describe("Event cover image"),
+    anchor: z.string()
+      .refine(isValidPastEventAnchor, { message: "Use lowercase letters, digits, and single hyphens" })
+      .optional()
+      .describe("Permanent Past Events fragment override for collisions; do not change once published"),
     highlights: z.array(z.object({
       label: z.string().describe("Highlight label, e.g. Registrations"),
       value: z.string().describe("Highlight value, e.g. 500+"),
